@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C++ Studio IDE v1.6 — Компилятор C++20 в браузере</title>
+  <title>C++ Studio IDE v2.0 — Компилятор C++20 в браузере</title>
   <style>
     :root {
       --editor-font-size: 14pt;
@@ -169,7 +169,7 @@
       flex-wrap: wrap;
     }
 
-    select, button, input[type="text"], input[type="number"] {
+    select, button, input[type="text"] {
       font-family: inherit;
       font-size: 12.5px;
       border-radius: 6px;
@@ -186,7 +186,7 @@
     }
 
     .toolbar select {
-      max-width: 225px;
+      max-width: 245px;
       text-overflow: ellipsis;
     }
 
@@ -213,12 +213,6 @@
     }
 
     .btn-copy-ok { border-color: var(--success); color: var(--success); }
-
-    .btn-lan-active {
-      border-color: var(--success);
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--success);
-    }
 
     .btn-run {
       background: var(--success);
@@ -561,6 +555,19 @@
     .tok-num { color: var(--syn-num); }
     .tok-prep { color: var(--syn-prep); font-weight: 600; }
     .tok-com { color: var(--syn-com); font-style: italic; }
+    .tok-global-var {
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+      border-bottom: 1px dashed var(--danger);
+      border-radius: 2px;
+      font-weight: 600;
+    }
+    .tok-magic {
+      color: var(--syn-num);
+      background: rgba(245, 158, 11, 0.16);
+      border-bottom: 1px dotted var(--warning);
+      border-radius: 2px;
+    }
     .tok-bracket-match {
       background: var(--bracket-bg);
       box-shadow: inset 0 0 0 1px var(--bracket-border);
@@ -810,6 +817,59 @@
       padding: 5px 8px;
       border-bottom: 1px solid var(--border);
     }
+    .problems-list {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-input);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+    .problem-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .problem-item:hover { background: var(--bg-hover); border-color: var(--accent); }
+    .problem-item.is-err { border-left: 3px solid var(--danger); }
+    .problem-item.is-warn { border-left: 3px solid var(--warning); }
+    .problem-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .problem-badge.err { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+    .problem-badge.warn { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .problem-line {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .problem-msg { color: var(--text-main); line-height: 1.4; }
+    .out-tab-count {
+      font-size: 10.5px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+    .out-tab-count.has-err { background: rgba(239, 68, 68, 0.22); color: var(--danger); }
+    .out-tab-count.has-warn { background: rgba(245, 158, 11, 0.22); color: var(--warning); }
+
     .debug-table th {
       color: var(--text-muted);
       font-size: 11.5px;
@@ -917,7 +977,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       width: 100%;
-      max-width: 680px;
+      max-width: 380px;
       max-height: 90vh;
       display: flex;
       flex-direction: column;
@@ -936,24 +996,6 @@
       font-size: 15px;
     }
 
-    .modal-tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg-header);
-      padding: 0 18px;
-      gap: 12px;
-    }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 10px 4px;
-      border-bottom: 2px solid transparent;
-      border-radius: 0;
-      font-weight: 600;
-    }
-    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: transparent; }
-
     .modal-body {
       padding: 18px;
       overflow-y: auto;
@@ -964,36 +1006,9 @@
       line-height: 1.5;
     }
 
-    .tab-pane { display: none; flex-direction: column; gap: 12px; }
-    .tab-pane.active { display: flex; }
-
     .form-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .form-row label { font-weight: 600; font-size: 12.5px; color: var(--text-muted); min-width: 120px; }
+    .form-row label { font-weight: 600; font-size: 12.5px; color: var(--text-muted); min-width: 85px; }
     .form-row input { flex: 1; min-width: 180px; background: var(--bg-input); }
-
-    .code-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-family: "JetBrains Mono", Consolas, monospace;
-      font-size: 12px;
-      white-space: pre-wrap;
-      word-break: break-all;
-      color: var(--text-main);
-    }
-
-    .net-log {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      height: 110px;
-      overflow-y: auto;
-      font-family: "JetBrains Mono", Consolas, monospace;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
   </style>
 </head>
 <body>
@@ -1001,7 +1016,7 @@
 <header>
   <div class="brand">
     <span class="brand-badge">C++20</span>
-    <span>C++ Studio IDE v1.6</span>
+    <span>C++ Studio IDE v2.0</span>
   </div>
 
   <div class="toolbar">
@@ -1012,11 +1027,14 @@
       <option value="strings">Работа со строками (std::string)</option>
       <option value="oop">Классы и ООП (BankAccount)</option>
       <option value="primes">Решето Эратосфена + НОД/НОК</option>
+      <option value="fn_signatures">Функции: 4 сигнатуры (лекция)</option>
+      <option value="fn_scope">Область видимости: глобальные и локальные</option>
+      <option value="fn_forward">Предварительное объявление (square)</option>
+      <option value="fn_multifile">Многофайловый проект: .h + .cpp (#pragma once)</option>
     </select>
 
     <select id="engineSelect" title="Режим компиляции и выполнения">
-      <option value="auto">Режим: Авто (LAN g++ → Cloud GCC → Офлайн)</option>
-      <option value="lan_gpp">Локальный сервер g++ (cpp_studio_server.py)</option>
+      <option value="auto">Режим: Авто (Cloud GCC → Офлайн)</option>
       <option value="cloud">Только Облачный GCC 13.2 (C++20)</option>
       <option value="local">Локальный движок C++ (Офлайн)</option>
     </select>
@@ -1045,7 +1063,6 @@
       <option value="light">🌤️ Светло-серая</option>
     </select>
 
-    <button id="lanBtn" type="button" title="Запустить локальный сервер или подключиться к IDE по локальной сети">🌐 Сеть</button>
     <button id="openFileBtn" type="button" title="Открыть локальный .cpp/.h файл (или перетащите файл в окно)">📂 Открыть</button>
     <input id="openFileInput" type="file" accept=".cpp,.cc,.cxx,.c,.h,.hpp,.txt" multiple style="display:none;" />
     <button id="downloadBtn" type="button" title="Скачать активный файл .cpp">💾 .cpp</button>
@@ -1069,6 +1086,7 @@
         <button id="formatBtn" class="btn-sm" type="button" title="Автоматически выровнять отступы по скобкам {}">✨ Форматировать</button>
         <button id="foldBtn" class="btn-sm" type="button" title="Свернуть / развернуть тела функций, классов и структур">⊟ Свернуть</button>
         <button id="findToggleBtn" class="btn-sm" type="button" title="Поиск и замена (Ctrl+F / Ctrl+H)">🔍 Поиск</button>
+        <button id="copyCodeBtn" class="btn-sm" type="button" title="Скопировать код активной вкладки">📋 Код</button>
         <button id="resetMainBtn" class="btn-sm" type="button" title="Сбросить код до пустого шаблона int main()">📄 Пустой main()</button>
         <button id="clearCodeBtn" class="btn-sm btn-danger-outline" type="button" title="Очистить поле кода">🧹 Очистить</button>
       </div>
@@ -1164,6 +1182,7 @@
           <button id="outTabConsoleBtn" class="out-tab-btn active" type="button">🖥️ Вывод</button>
           <button id="outTabReplBtn" class="out-tab-btn" type="button">⚡ C++ REPL</button>
           <button id="outTabDebugBtn" class="out-tab-btn" type="button">🐞 Отладчик</button>
+          <button id="outTabProblemsBtn" class="out-tab-btn" type="button">⚠️ Проблемы <span id="problemsTabCount" class="out-tab-count">0</span></button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span id="memoryBadge" class="status-pill mem-pill" title="Оценка памяти, выделенной при выполнении программы">💾 Память: —</span>
@@ -1191,6 +1210,12 @@
           <input id="replInput" type="text" placeholder="Выражение или оператор C++ (↑/↓ история, Enter — выполнить)..." />
           <button id="replRunBtn" class="btn-sm btn-run" type="button">↵</button>
           <button id="replResetBtn" class="btn-sm" type="button" title="Сбросить сессию REPL">Сброс</button>
+        </div>
+      </div>
+
+      <div id="outPaneProblems" class="out-pane">
+        <div id="problemsList" class="problems-list">
+          <div style="color:var(--success);font-weight:600;">✓ Ошибок и предупреждений не обнаружено.</div>
         </div>
       </div>
 
@@ -1224,92 +1249,16 @@
   <div class="drop-overlay-box">📂 Отпустите .cpp / .h файл(ы), чтобы открыть в новых вкладках</div>
 </div>
 
-<!-- Модальное окно локальной сети (Сервер и Клиент) -->
-<div id="lanModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lanModalTitle">
-  <div class="modal-card">
-    <div class="modal-header">
-      <span id="lanModalTitle">🌐 Локальная сеть C++ IDE (Сервер и Клиент)</span>
-      <button id="closeLanModalBtn" class="btn-sm" type="button">✕ Закрыть</button>
-    </div>
-
-    <div class="modal-tabs">
-      <button id="tabServerBtn" class="tab-btn active" type="button">🖥️ Запустить сервер (Хост)</button>
-      <button id="tabClientBtn" class="tab-btn" type="button">🔌 Подключиться к серверу (Клиент)</button>
-    </div>
-
-    <div class="modal-body">
-      <div id="paneServer" class="tab-pane active">
-        <p style="color:var(--text-muted);">
-          Запустите локальный сервер <code>cpp_studio_server.py</code> на своём компьютере, чтобы другие устройства в локальной сети могли открывать IDE, синхронизировать код и компилировать через ваш системный <strong>g++ / clang++ (C++20)</strong>.
-        </p>
-
-        <div class="form-row">
-          <label for="serverPortInput">Порт сервера:</label>
-          <input id="serverPortInput" type="number" value="8080" min="1024" max="65535" />
-          <label for="serverRoomInput" style="min-width:85px;">Комната:</label>
-          <input id="serverRoomInput" type="text" value="cpp-room-1" />
-        </div>
-        <div class="form-row">
-          <label for="serverTokenInput">Токен доступа:</label>
-          <input id="serverTokenInput" type="text" placeholder="необязательно (защита API заголовком X-IDE-Token)" />
-        </div>
-
-        <div class="form-row">
-          <button id="downloadServerBtn" class="btn-run" type="button">⬇️ Скачать сервер (cpp_studio_server.py)</button>
-          <button id="toggleHostBroadcastBtn" type="button">📡 Запустить локальную сессию (Хост)</button>
-        </div>
-
-        <div class="code-box" id="serverCmdHint">1. Положите HTML-файл IDE и cpp_studio_server.py в одну папку.
-2. Локальный запуск: python3 cpp_studio_server.py --port 8080 (для LAN добавьте --lan)
-3. Токен генерируется автоматически и выводится в терминал (если не задан --token).</div>
-      </div>
-
-      <div id="paneClient" class="tab-pane">
-        <p style="color:var(--text-muted);">
-          Подключитесь к запущенному серверу <code>cpp_studio_server.py</code> по IP-адресу в локальной сети (или к локальной хост-сессии этого браузера) для совместной работы и компиляции через системный <code>g++</code>.
-        </p>
-
-        <div class="form-row">
-          <label for="clientHostInput">Адрес сервера (IP:порт):</label>
-          <input id="clientHostInput" type="text" placeholder="192.168.1.100:8080" value="" />
-        </div>
-        <div class="form-row">
-          <label for="clientRoomInput">ID комнаты:</label>
-          <input id="clientRoomInput" type="text" value="cpp-room-1" />
-          <label style="min-width:auto;display:flex;align-items:center;gap:6px;cursor:pointer;">
-            <input id="clientSyncRunCheck" type="checkbox" checked /> Синхронизировать запуски
-          </label>
-        </div>
-        <div class="form-row">
-          <label for="clientTokenInput">Токен доступа:</label>
-          <input id="clientTokenInput" type="text" placeholder="если сервер запущен с --token" />
-        </div>
-
-        <div class="form-row">
-          <button id="connectClientBtn" class="btn-run" type="button">🔌 Подключиться</button>
-          <button id="disconnectClientBtn" class="btn-danger-outline" type="button" disabled>Отключиться</button>
-          <span id="clientNetStatus" class="status-pill status-idle">Отключён</span>
-        </div>
-      </div>
-
-      <div>
-        <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:4px;">Журнал сети:</div>
-        <div id="netLog" class="net-log">[Сеть] Готово к работе.</div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- Модальное окно переименования вкладки -->
 <div id="renameModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
-  <div class="modal-card" style="max-width:380px;">
+  <div class="modal-card">
     <div class="modal-header">
       <span id="renameModalTitle">✏️ Переименовать файл C++</span>
       <button id="closeRenameBtn" class="btn-sm" type="button">✕</button>
     </div>
     <div class="modal-body">
       <div class="form-row">
-        <label for="renameInput" style="min-width:85px;">Имя файла:</label>
+        <label for="renameInput">Имя файла:</label>
         <input id="renameInput" type="text" value="main.cpp" />
       </div>
       <div class="form-row" style="justify-content:flex-end;">
@@ -1321,36 +1270,63 @@
 </div>
 
 <script>
-// --- Хранилище ---
-const STORAGE_KEY = "cpp_studio_ide_v16_state";
+// --- Хранилище (с дебаунсом и контролем квоты) ---
+const STORAGE_KEY = "cpp_studio_ide_v20_state";
+let saveStateTimer = null;
+let cachedStateObj = null;
+
 function safeLoadState() {
+  if (cachedStateObj) return cachedStateObj;
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
+      || localStorage.getItem("cpp_studio_ide_v17_state")
+      || localStorage.getItem("cpp_studio_ide_v16_state")
       || localStorage.getItem("cpp_studio_ide_v15_state")
       || localStorage.getItem("cpp_studio_ide_v12_state");
-    return raw ? JSON.parse(raw) : null;
+    cachedStateObj = raw ? JSON.parse(raw) : null;
+    return cachedStateObj;
   } catch (_) { return null; }
 }
-function safeSaveState(patch) {
+
+function flushSaveState() {
+  if (!cachedStateObj) return;
   try {
-    const prev = safeLoadState() || {};
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...prev, ...patch }));
-  } catch (_) {}
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cachedStateObj));
+  } catch (err) {
+    if (err && (err.name === "QuotaExceededError" || err.code === 22)) {
+      statusBadge.className = "status-pill status-warn";
+      statusBadge.textContent = "⚠ Память браузера заполнена (скачайте .zip)";
+    }
+  }
 }
 
+function safeSaveState(patch, immediate = false) {
+  const prev = safeLoadState() || {};
+  cachedStateObj = { ...prev, ...patch };
+  if (saveStateTimer) clearTimeout(saveStateTimer);
+  if (immediate) flushSaveState();
+  else saveStateTimer = setTimeout(flushSaveState, 400);
+}
+
+window.addEventListener("beforeunload", flushSaveState);
+
 // --- Конструкции C++ ---
-const CPP_CONSTRUCTS = {
-  for: "for (int i = 0; i < n; ++i) {\n    \n}",
-  foreach: "for (auto x : arr) {\n    cout << x << \" \";\n}",
-  while: "while (condition) {\n    \n}",
-  ifelse: "if (condition) {\n    \n} else {\n    \n}",
-  switch: "switch (value) {\n    case 1:\n        break;\n    default:\n        break;\n}",
-  vector: "vector<int> v = {1, 2, 3, 4, 5};",
-  sort: "sort(v.begin(), v.end());",
-  func: "int solve(int x) {\n    return x * 2;\n}",
-  struct: "struct Point {\n    double x;\n    double y;\n};",
-  setprec: "cout << fixed << setprecision(2) << result << endl;"
-};
+function getCppConstruct(key) {
+  const ind = getIndentUnit();
+  const map = {
+    for: `for (int i = 0; i < n; ++i) {\n${ind}\n}`,
+    foreach: `for (auto x : arr) {\n${ind}cout << x << " ";\n}`,
+    while: `while (condition) {\n${ind}\n}`,
+    ifelse: `if (condition) {\n${ind}\n} else {\n${ind}\n}`,
+    switch: `switch (value) {\n${ind}case 1:\n${ind}${ind}break;\n${ind}default:\n${ind}${ind}break;\n}`,
+    vector: `vector<int> v = {1, 2, 3, 4, 5};`,
+    sort: `sort(v.begin(), v.end());`,
+    func: `int solve(int x) {\n${ind}return x * 2;\n}`,
+    struct: `struct Point {\n${ind}double x;\n${ind}double y;\n};`,
+    setprec: `cout << fixed << setprecision(2) << result << endl;`
+  };
+  return map[key] || "";
+}
 
 const EMPTY_MAIN_TEMPLATE = `#include <iostream>
 #include <vector>
@@ -1392,11 +1368,11 @@ int main() {
     cout << "=== Математические функции <cmath> ===" << endl;
     cout << "Катеты: a = " << a << ", b = " << b << endl;
     cout << "Гипотенуза hypot(a, b) = " << c << endl;
-    cout << "sqrt(a^2 + b^2)        = " << sqrt(pow(a, 2) + pow(b, 2)) << endl;
-    cout << "sin(" << angleDeg << " deg)          = " << sin(rad) << endl;
-    cout << "cos(" << angleDeg << " deg)          = " << cos(rad) << endl;
-    cout << "log2(1024)             = " << log2(1024) << endl;
-    cout << "max(a, b) / min(a, b)  = " << max(a, b) << " / " << min(a, b) << endl;
+    cout << "sqrt(a^2 + b^2) = " << sqrt(pow(a, 2) + pow(b, 2)) << endl;
+    cout << "sin(" << angleDeg << " deg) = " << sin(rad) << endl;
+    cout << "cos(" << angleDeg << " deg) = " << cos(rad) << endl;
+    cout << "log2(1024) = " << log2(1024) << endl;
+    cout << "max(a, b) / min(a, b) = " << max(a, b) << " / " << min(a, b) << endl;
     return 0;
 }`
   },
@@ -1573,6 +1549,144 @@ int main() {
     cout << "НОК(" << a << ", " << b << ") = " << lcm(a, b) << endl;
     return 0;
 }`
+  },
+  fn_signatures: {
+    stdin: "7\n3.5 4.2",
+    test2: "12\n10.5 2.5",
+    code: `#include <iostream>
+using namespace std;
+
+// 1. void без параметров (процедура)
+void greet() {
+    cout << "=== Демонстрация 4 сигнатур функций ===" << endl;
+}
+
+// 2. void с параметром (обработка данных)
+void printSquare(int x) {
+    cout << "Квадрат " << x << " = " << x * x << endl;
+}
+
+// 3. Возврат значения без параметров (генератор)
+int getNumber() {
+    return 42;
+}
+
+// 4. Возврат значения с параметрами (классическая функция)
+double add(double a, double b) {
+    return a + b;
+}
+
+int main() {
+    int n = 7;
+    double a = 3.5, b = 4.2;
+    cin >> n >> a >> b;
+
+    greet();
+    printSquare(n);
+    int secret = getNumber();
+    cout << "getNumber() = " << secret << endl;
+    cout << "add(" << a << ", " << b << ") = " << add(a, b) << endl;
+    return 0;
+}`
+  },
+  fn_scope: {
+    stdin: "",
+    test2: "",
+    code: `#include <iostream>
+using namespace std;
+
+// Глобальная переменная (подсвечивается красным как потенциально опасная)
+int globalVar = 100;
+
+void test() {
+    int localVar = 50;
+    cout << "Внутри test(): globalVar = " << globalVar << ", localVar = " << localVar << endl;
+}
+
+int main() {
+    test();
+    cout << "Внутри main(): globalVar = " << globalVar << endl;
+    // Раскомментируйте строку ниже, чтобы увидеть ошибку области видимости:
+    // cout << localVar << endl;
+    return 0;
+}`
+  },
+  fn_forward: {
+    stdin: "6.5",
+    test2: "9.0",
+    code: `#include <iostream>
+using namespace std;
+
+// Предварительное объявление (прототип) до main
+double square(double x);
+
+int main() {
+    double val = 6.5;
+    cin >> val;
+    cout << "square(" << val << ") = " << square(val) << endl;
+    return 0;
+}
+
+// Определение функции после main
+double square(double x) {
+    return x * x;
+}`
+  }
+};
+
+const MULTIFILE_PROJECTS = {
+  fn_multifile: {
+    stdin: "",
+    test2: "",
+    files: [
+      {
+        name: "main.cpp",
+        code: `#include <iostream>
+#include <iomanip>
+#include "stats.h"
+#include "stats.h" // Повторное включение безопасно благодаря #pragma once
+using namespace std;
+
+int main() {
+    int scores[5] = {82, 95, 74, 88, 91};
+    const int SIZE = 5;
+
+    cout << fixed << setprecision(2);
+    cout << "Среднее значение: " << calculateMean(scores, SIZE) << endl;
+    cout << "Максимум: " << findMax(scores, SIZE) << endl;
+    return 0;
+}`
+      },
+      {
+        name: "stats.h",
+        code: `#pragma once
+
+// Заголовочный файл (контракт): только объявления функций
+double calculateMean(int data[], int size);
+int findMax(int data[], int size);`
+      },
+      {
+        name: "stats.cpp",
+        code: `#include "stats.h"
+
+// Файл реализации: определения функций
+double calculateMean(int data[], int size) {
+    double sum = 0;
+    for (int i = 0; i < size; ++i) {
+        sum += data[i];
+    }
+    return sum / size;
+}
+
+int findMax(int data[], int size) {
+    int best = data[0];
+    for (int i = 1; i < size; ++i) {
+        if (data[i] > best) best = data[i];
+    }
+    return best;
+}`
+      }
+    ]
   }
 };
 
@@ -1635,6 +1749,11 @@ const lintJumpBtn = document.getElementById("lintJumpBtn");
 const outTabConsoleBtn = document.getElementById("outTabConsoleBtn");
 const outTabReplBtn = document.getElementById("outTabReplBtn");
 const outTabDebugBtn = document.getElementById("outTabDebugBtn");
+const outTabProblemsBtn = document.getElementById("outTabProblemsBtn");
+const problemsTabCount = document.getElementById("problemsTabCount");
+const outPaneProblems = document.getElementById("outPaneProblems");
+const problemsList = document.getElementById("problemsList");
+const copyCodeBtn = document.getElementById("copyCodeBtn");
 const outPaneConsole = document.getElementById("outPaneConsole");
 const outPaneRepl = document.getElementById("outPaneRepl");
 const outPaneDebug = document.getElementById("outPaneDebug");
@@ -1654,6 +1773,8 @@ const debugVarsWrap = document.getElementById("debugVarsWrap");
 let errorLineNum = null;
 let debugLineNum = null;
 let lintIssues = [];
+let lintJumpIdx = 0;
+let currentNonConstGlobals = new Set();
 let lintTimer = null;
 let foldedBlocks = new Map();
 let breakpoints = new Set();
@@ -1665,10 +1786,12 @@ let replDecls = [];
 let lastSelStart = 0;
 let lastSelEnd = 0;
 let copyFeedbackTimer = null;
-let lastHighlightSig = null;
+let lastHighlightCode = null;
+let lastHighlightBracketSig = null;
 let lastGutterSig = "";
 let activeWorker = null;
 let activeWorkerTimer = null;
+let activeWorkerCleanup = null;
 let activeWorkerReject = null;
 let pendingInteractiveResolver = null;
 let runAborted = false;
@@ -1795,6 +1918,11 @@ function renderFileTabs() {
   });
 }
 
+function invalidateHighlightCache() {
+  lastHighlightCode = null;
+  lastHighlightBracketSig = null;
+}
+
 function loadTabToUI(tab) {
   foldedBlocks.clear();
   foldBtn.textContent = "⊟ Свернуть";
@@ -1808,7 +1936,7 @@ function loadTabToUI(tab) {
   memoryBadge.textContent = tab.memoryText;
   errorLineNum = null;
   debugLineNum = null;
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   lastGutterSig = "";
   hideAutocomplete();
   rememberCursorPosition();
@@ -1873,6 +2001,10 @@ toggleStdinBtn.addEventListener("click", () => {
   const collapsed = stdinPanel.classList.toggle("collapsed");
   toggleStdinBtn.textContent = collapsed ? "▸ Ввод (stdin)" : "▾ Ввод (stdin)";
   safeSaveState({ stdinCollapsed: collapsed });
+});
+
+engineSelect.addEventListener("change", () => {
+  safeSaveState({ engine: engineSelect.value });
 });
 
 // --- Импорт .cpp/.h файлов (кнопка + Drag-and-Drop) ---
@@ -2078,7 +2210,8 @@ function applyWordWrap(enabled, save = true) {
   wrapToggleBtn.classList.toggle("active", wordWrapEnabled);
   wrapToggleBtn.textContent = wordWrapEnabled ? "↩ Перенос: Вкл" : "↩ Перенос: Выкл";
   if (save) safeSaveState({ wordWrap: wordWrapEnabled });
-  syncEditorScroll();
+  lastGutterSig = "";
+  updateEditorUI();
 }
 
 function applyIndentSize(size, save = true) {
@@ -2103,6 +2236,7 @@ function applyFontSize(pt, save = true) {
   fontDecBtn.disabled = FONT_SIZES.indexOf(validPt) <= 0;
   fontIncBtn.disabled = FONT_SIZES.indexOf(validPt) >= FONT_SIZES.length - 1;
   if (save) safeSaveState({ fontSize: validPt });
+  lastGutterSig = "";
   updateLineBands();
   syncEditorScroll();
 }
@@ -2127,7 +2261,18 @@ function applyTheme(themeName, save = true) {
 themeSelect.addEventListener("change", () => applyTheme(themeSelect.value, true));
 
 // --- Вывод, кликабельные ошибки и счётчик памяти ---
+function ensureUnfoldedForLineMapping() {
+  if (foldedBlocks.size > 0) {
+    codeInput.value = expandFoldedBlocks(codeInput.value);
+    foldedBlocks.clear();
+    foldBtn.textContent = "⊟ Свернуть";
+    invalidateHighlightCache();
+    lastGutterSig = "";
+  }
+}
+
 function jumpToLine(lineNum) {
+  ensureUnfoldedForLineMapping();
   const lines = codeInput.value.split("\n");
   const clamped = Math.min(Math.max(1, Number(lineNum) || 1), lines.length);
   let pos = 0;
@@ -2274,16 +2419,19 @@ function saveHistoryState(forceNewEntry = false) {
 
 function applyHistoryState(state) {
   codeInput.value = state.code;
+  if (!/\/\* \.\.\. \[свёрнуто #\d+: \d+ стр\.\] \*\//.test(state.code)) {
+    foldedBlocks.clear();
+    foldBtn.textContent = "⊟ Свернуть";
+  }
   codeInput.focus();
   codeInput.setSelectionRange(state.selStart, state.selEnd);
   rememberCursorPosition();
   errorLineNum = null;
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   updateEditorUI();
   updateUndoRedoButtons();
   persistTabs();
   scheduleLiveLint();
-  broadcastSync("code");
 }
 
 function performUndo() {
@@ -2337,11 +2485,7 @@ function formatCppCode() {
       continue;
     }
     if (line.startsWith("#")) { formatted.push(line); continue; }
-    if (line.startsWith("/*") && !line.includes("*/")) {
-      formatted.push(unit.repeat(indent) + line);
-      inBlockComment = true;
-      continue;
-    }
+
     const startsClosing = /^[\}\)]/.test(line);
     const isAccessSpec = /^(?:public|private|protected)\s*:/.test(line);
     const isCaseLabel = /^(?:case\b.*:|default\s*:)/.test(line);
@@ -2356,6 +2500,12 @@ function formatCppCode() {
     for (let k = 0; k < line.length; k++) {
       const ch = line[k];
       if (!inStr && ch === "/" && line[k + 1] === "/") break;
+      if (!inStr && ch === "/" && line[k + 1] === "*") {
+        const endIdx = line.indexOf("*/", k + 2);
+        if (endIdx === -1) { inBlockComment = true; break; }
+        k = endIdx + 1;
+        continue;
+      }
       if (!inStr && (ch === '"' || ch === "'")) { inStr = ch; continue; }
       if (inStr) {
         if (ch === "\\") { k++; continue; }
@@ -2369,11 +2519,10 @@ function formatCppCode() {
   }
 
   codeInput.value = formatted.join("\n");
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   saveHistoryState(true);
   updateEditorUI();
   runLiveLintNow();
-  broadcastSync("code");
 }
 
 // --- Быстрое комментирование строк (Ctrl+/) ---
@@ -2427,11 +2576,10 @@ function toggleLineComment() {
   codeInput.scrollTop = prevScrollTop;
   codeInput.scrollLeft = prevScrollLeft;
   rememberCursorPosition();
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   saveHistoryState(true);
   updateEditorUI();
   scheduleLiveLint();
-  broadcastSync("code");
 }
 
 commentBtn.addEventListener("click", toggleLineComment);
@@ -2462,7 +2610,10 @@ function toggleFoldAllBlocks() {
       if (isTopBlock) {
         let depth = 1, j = i + 1;
         while (j < lines.length && depth > 0) {
-          const cleanLn = lines[j].replace(/\/\/.*$/, "").replace(/"(?:\\.|[^"\\])*"/g, '""');
+          const cleanLn = lines[j]
+            .replace(/\/\/.*$/, "")
+            .replace(/"(?:\\.|[^"\\])*"/g, '""')
+            .replace(/'(?:\\.|[^'\\])*'/g, "''");
           for (const ch of cleanLn) {
             if (ch === "{") depth++;
             else if (ch === "}") depth--;
@@ -2487,7 +2638,7 @@ function toggleFoldAllBlocks() {
       foldBtn.textContent = "⊞ Развернуть";
     }
   }
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   saveHistoryState(true);
   updateEditorUI();
   runLiveLintNow();
@@ -2514,11 +2665,10 @@ function duplicateCurrentLineOrSelection() {
     codeInput.setSelectionRange(newPos, newPos);
   }
   rememberCursorPosition();
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   saveHistoryState(true);
   updateEditorUI();
   scheduleLiveLint();
-  broadcastSync("code");
 }
 
 function moveLinesVertical(direction) {
@@ -2549,11 +2699,10 @@ function moveLinesVertical(direction) {
     codeInput.setSelectionRange(s + delta, end + delta);
   }
   rememberCursorPosition();
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   saveHistoryState(true);
   updateEditorUI();
   scheduleLiveLint();
-  broadcastSync("code");
 }
 
 // --- Быстрый поиск и замена (Ctrl+F / Ctrl+H) ---
@@ -2654,10 +2803,9 @@ replaceOneBtn.addEventListener("click", () => {
   const m = findMatches[findCurrentIdx];
   const rep = replaceInput.value;
   codeInput.value = codeInput.value.slice(0, m.start) + rep + codeInput.value.slice(m.end);
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   saveHistoryState(true);
   updateEditorUI();
-  broadcastSync("code");
   refreshFindMatches(false);
   if (findMatches.length) selectFindMatch(findCurrentIdx, false);
 });
@@ -2673,10 +2821,9 @@ replaceAllBtn.addEventListener("click", () => {
   }
   out += codeInput.value.slice(last);
   codeInput.value = out;
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   saveHistoryState(true);
   updateEditorUI();
-  broadcastSync("code");
   refreshFindMatches(false);
 });
 
@@ -2691,14 +2838,13 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "Escape") {
     if (acItems.length) hideAutocomplete();
     else if (renameModal.classList.contains("open")) closeRenameModal();
-    else if (lanModal.classList.contains("open")) lanModal.classList.remove("open");
     else if (findBar.classList.contains("open")) closeFindBar();
   }
 });
 
 // --- Вставка конструкций C++ ---
 function insertCppConstruct(key) {
-  const rawSnippet = CPP_CONSTRUCTS[key];
+  const rawSnippet = getCppConstruct(key);
   if (!rawSnippet) return;
 
   const currentVal = codeInput.value;
@@ -2735,7 +2881,6 @@ function insertCppConstruct(key) {
   saveHistoryState(true);
   updateEditorUI();
   scheduleLiveLint();
-  broadcastSync("code");
 }
 
 // --- Подсветка синтаксиса C++20 + парные скобки ---
@@ -2834,7 +2979,9 @@ function findMatchingBracketCpp(code, cursorPos) {
   }
 }
 
-function highlightCpp(code, bracketMatch = null) {
+const NON_MAGIC_NUMBERS = new Set(["0", "1", "2", "0.0", "1.0", "2.0"]);
+
+function highlightCpp(code, bracketMatch = null, nonConstGlobals = currentNonConstGlobals) {
   let out = "";
   let i = 0;
   const n = code.length;
@@ -2882,7 +3029,12 @@ function highlightCpp(code, bracketMatch = null) {
         if ((code[j] === "e" || code[j] === "E") && (code[j + 1] === "+" || code[j + 1] === "-")) j += 2;
         else j++;
       }
-      out += `<span class="tok-num">${escapeHtml(code.slice(i, j))}</span>`;
+      const numStr = code.slice(i, j);
+      const lineStart = code.lastIndexOf("\n", i - 1) + 1;
+      const linePrefix = code.slice(lineStart, i);
+      const isConstLine = /\b(?:const|constexpr)\b/.test(linePrefix);
+      const isMagic = !isConstLine && !NON_MAGIC_NUMBERS.has(numStr);
+      out += `<span class="${isMagic ? "tok-magic" : "tok-num"}">${escapeHtml(numStr)}</span>`;
       i = j;
       continue;
     }
@@ -2891,11 +3043,14 @@ function highlightCpp(code, bracketMatch = null) {
       while (j < n && /[a-zA-Z0-9_]/.test(code[j])) j++;
       const word = code.slice(i, j);
       const nextChar = code[j];
+      const prevChar = i > 0 ? code[i - 1] : "";
       if (KW_SET.has(word)) out += `<span class="tok-kw">${word}</span>`;
       else if (TYPE_SET.has(word)) out += `<span class="tok-type">${word}</span>`;
       else if (STD_SET.has(word)) out += `<span class="tok-std">${word}</span>`;
       else if (nextChar === "(") out += `<span class="tok-fn">${word}</span>`;
-      else out += word;
+      else if (nonConstGlobals && nonConstGlobals.has(word) && prevChar !== "." && !(i >= 2 && code.slice(i - 2, i) === "->")) {
+        out += `<span class="tok-global-var">${word}</span>`;
+      } else out += word;
       i = j;
       continue;
     }
@@ -3062,11 +3217,10 @@ function applyAutocomplete(idx = acIndex) {
   codeInput.setSelectionRange(nextPos, nextPos);
   rememberCursorPosition();
   hideAutocomplete();
-  lastHighlightSig = null;
+  invalidateHighlightCache();
   saveHistoryState(true);
   updateEditorUI();
   scheduleLiveLint();
-  broadcastSync("code");
 }
 
 autocompletePopup.addEventListener("mousedown", (e) => {
@@ -3075,16 +3229,34 @@ autocompletePopup.addEventListener("mousedown", (e) => {
   if (item) applyAutocomplete(Number(item.getAttribute("data-idx")));
 });
 
+let wrapMeasureEl = null;
 function getVisualRowCounts(code) {
   if (!wordWrapEnabled) return null;
+  if (!wrapMeasureEl) {
+    wrapMeasureEl = document.createElement("div");
+    wrapMeasureEl.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;top:-9999px;left:-9999px;white-space:pre-wrap;overflow-wrap:break-word;";
+    document.body.appendChild(wrapMeasureEl);
+  }
   const cs = getComputedStyle(codeInput);
-  const fontSizePx = parseFloat(cs.fontSize) || 18.6;
+  const lh = parseFloat(cs.lineHeight) || 28;
   const padLeft = parseFloat(cs.paddingLeft) || 14;
   const padRight = parseFloat(cs.paddingRight) || 14;
   const innerWidth = Math.max(80, codeInput.clientWidth - padLeft - padRight);
-  const charW = fontSizePx * 0.602;
-  const colsPerLine = Math.max(8, Math.floor(innerWidth / charW));
-  return code.split("\n").map(ln => Math.max(1, Math.ceil(Math.max(1, ln.length) / colsPerLine)));
+
+  wrapMeasureEl.style.width = innerWidth + "px";
+  wrapMeasureEl.style.fontFamily = cs.fontFamily;
+  wrapMeasureEl.style.fontSize = cs.fontSize;
+  wrapMeasureEl.style.lineHeight = cs.lineHeight;
+  wrapMeasureEl.style.tabSize = cs.tabSize;
+
+  const lines = code.split("\n");
+  wrapMeasureEl.innerHTML = lines.map(ln => `<div>${ln.length ? escapeHtml(ln) : "&nbsp;"}</div>`).join("");
+  const children = wrapMeasureEl.children;
+  const counts = new Array(lines.length);
+  for (let i = 0; i < lines.length; i++) {
+    counts[i] = Math.max(1, Math.round(children[i].offsetHeight / lh));
+  }
+  return counts;
 }
 
 function getVisualRowOffset(rowCounts, oneBasedLine) {
@@ -3137,11 +3309,12 @@ function updateEditorUI() {
   const code = codeInput.value;
   const pos = codeInput.selectionStart || 0;
   const bracketMatch = findMatchingBracketCpp(code, pos);
-  const bSig = bracketMatch ? `${bracketMatch.pos1}:${bracketMatch.pos2}:${bracketMatch.matched}` : "none";
-  const highlightSig = `${code.length}:${bSig}:${code}`;
-  if (lastHighlightSig !== highlightSig) {
-    highlightLayer.innerHTML = highlightCpp(code, bracketMatch);
-    lastHighlightSig = highlightSig;
+  const gSig = Array.from(currentNonConstGlobals).sort().join(",");
+  const bSig = (bracketMatch ? `${bracketMatch.pos1}:${bracketMatch.pos2}:${bracketMatch.matched}` : "none") + "|" + gSig;
+  if (lastHighlightCode !== code || lastHighlightBracketSig !== bSig) {
+    highlightLayer.innerHTML = highlightCpp(code, bracketMatch, currentNonConstGlobals);
+    lastHighlightCode = code;
+    lastHighlightBracketSig = bSig;
   }
 
   const linesCount = code.split("\n").length;
@@ -3183,6 +3356,7 @@ window.addEventListener("resize", () => {
 });
 
 gutter.addEventListener("click", (e) => {
+  ensureUnfoldedForLineMapping();
   const lineEl = e.target.closest(".gutter-line");
   if (!lineEl) return;
   const ln = parseInt(lineEl.getAttribute("data-line"), 10);
@@ -3191,16 +3365,640 @@ gutter.addEventListener("click", (e) => {
   else breakpoints.add(ln);
   lastGutterSig = "";
   updateEditorUI();
+  persistTabs();
 });
+
+// --- Семантический и стилевой анализатор C++ (функции, область видимости, линковка) ---
+const CPP_BUILTIN_CALLS = new Set([
+  "main", "printf", "scanf", "puts", "putchar", "getchar", "getline",
+  "sort", "reverse", "accumulate", "min", "max", "swap", "count", "find",
+  "min_element", "max_element", "sqrt", "cbrt", "pow", "abs", "fabs",
+  "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh",
+  "hypot", "log", "log2", "log10", "exp", "floor", "ceil", "round", "trunc", "fmod",
+  "gcd", "lcm", "stoi", "stoll", "stod", "stof", "atoi", "atof", "atol", "to_string",
+  "strlen", "strcmp", "isdigit", "isalpha", "isalnum", "isspace", "isupper", "islower",
+  "toupper", "tolower", "setprecision", "setw", "make_pair", "sizeof",
+  "malloc", "calloc", "realloc", "free", "exit", "static_cast", "dynamic_cast",
+  "reinterpret_cast", "const_cast"
+]);
+
+function normalizeCppBaseType(rawType) {
+  const t = String(rawType || "")
+    .replace(/\b(?:const|constexpr|static|inline|extern|virtual|unsigned|signed|struct|class)\b/g, "")
+    .replace(/[*&]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!t) return "unknown";
+  if (t === "void") return "void";
+  if (/\bstring\b/.test(t)) return "string";
+  if (/\bbool\b/.test(t)) return "bool";
+  if (/\bchar\b/.test(t)) return "char";
+  if (/\b(?:int|long|short|double|float|size_t|int32_t|int64_t|uint32_t|uint64_t)\b/.test(t)) return "number";
+  if (/^vector\b/.test(t)) return "vector";
+  return t;
+}
+
+function parseCppFuncParams(paramsStr) {
+  const s = (paramsStr || "").trim();
+  if (!s || s === "void") return [];
+  return splitTopLevel(s, ",").map(raw => {
+    let part = raw.trim();
+    const hasDefault = part.includes("=");
+    if (hasDefault) part = part.slice(0, part.indexOf("=")).trim();
+    const isArray = /\[[^\]]*\]/.test(part);
+    part = part.replace(/\[[^\]]*\]/g, "").trim();
+    const m = part.match(/^(.*?)([A-Za-z_]\w*)\s*$/);
+    let typePart = part, name = "";
+    if (m && m[1].trim()) {
+      typePart = m[1].trim();
+      name = m[2];
+    }
+    return {
+      name,
+      rawType: typePart + (isArray ? "[]" : ""),
+      baseType: isArray ? "array" : normalizeCppBaseType(typePart),
+      hasDefault
+    };
+  });
+}
+
+function inferCppExprType(expr, literals, scopeLookup, funcSigs) {
+  const e = (expr || "").trim();
+  if (!e) return "void";
+  if (/^__CPP_LIT_(\d+)__$/.test(e)) {
+    const lit = literals[Number(e.match(/^__CPP_LIT_(\d+)__$/)[1])] || "";
+    return lit.startsWith("__cppChar(") ? "char" : "string";
+  }
+  if (/^(?:true|false)$/.test(e)) return "bool";
+  if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?[fFlLuU]*$/.test(e)) return "number";
+  if (/^[A-Za-z_]\w*$/.test(e)) {
+    const info = scopeLookup(e);
+    return info ? info.baseType : "unknown";
+  }
+  const callM = e.match(/^([A-Za-z_]\w*)\s*\(/);
+  if (callM && funcSigs.has(callM[1])) {
+    return funcSigs.get(callM[1]).returnBase;
+  }
+  if (/__CPP_LIT_\d+__/.test(e) && !/[*\/%-]/.test(e)) {
+    const litIds = Array.from(e.matchAll(/__CPP_LIT_(\d+)__/g)).map(m => Number(m[1]));
+    if (litIds.some(id => (literals[id] || "").startsWith('"'))) return "string";
+  }
+  if (/^[0-9A-Za-z_\s.+\-*/%()]+$/.test(e) && /[+\-*/%]/.test(e)) {
+    const ids = e.match(/\b[A-Za-z_]\w*\b/g) || [];
+    if (ids.some(id => { const info = scopeLookup(id); return info && info.baseType === "string"; })) {
+      return "string";
+    }
+    return "number";
+  }
+  return "unknown";
+}
+
+function areCppTypesCompatible(expectedBase, actualBase) {
+  if (!expectedBase || !actualBase || expectedBase === "unknown" || actualBase === "unknown") return true;
+  if (expectedBase === actualBase) return true;
+  const numLike = new Set(["number", "bool", "char"]);
+  if (numLike.has(expectedBase) && numLike.has(actualBase)) return true;
+  if (expectedBase === "array" && (actualBase === "vector" || actualBase === "array")) return true;
+  return false;
+}
+
+function getLineNumberAt(str, offset) {
+  let line = 1;
+  for (let i = 0; i < offset && i < str.length; i++) {
+    if (str[i] === "\n") line++;
+  }
+  return line;
+}
+
+function analyzeCppSemantics(cppCode) {
+  const issues = [];
+  const nonConstGlobals = new Set();
+  if (!cppCode || !cppCode.trim()) return { issues, nonConstGlobals };
+
+  const { cleanCode, literals } = stripCommentsAndExtractLiterals(cppCode);
+  const src = cleanCode
+    .replace(/^\s*#.*$/gm, "")
+    .replace(/\bstd::/g, "");
+
+  // 1. Find top-level class/struct ranges to exclude them from free functions & globals
+  const classNames = new Set();
+  const classRanges = [];
+  const classRe = /\b(?:typedef\s+)?(?:class|struct)(?:\s+([A-Za-z_]\w*))?\s*\{/g;
+  let cm;
+  while ((cm = classRe.exec(src)) !== null) {
+    const braceStart = classRe.lastIndex - 1;
+    let depth = 1, i = braceStart + 1;
+    while (i < src.length && depth > 0) {
+      if (src[i] === "{") depth++;
+      else if (src[i] === "}") depth--;
+      i++;
+    }
+    if (depth !== 0) break;
+    if (cm[1]) classNames.add(cm[1]);
+    const semiM = src.slice(i).match(/^\s*(?:([A-Za-z_]\w*)\s*)?;/);
+    let endPos = i;
+    if (semiM) {
+      if (semiM[1]) classNames.add(semiM[1]);
+      endPos = i + semiM[0].length;
+    }
+    classRanges.push([cm.index, endPos]);
+    classRe.lastIndex = endPos;
+  }
+
+  function inClassRange(idx) {
+    return classRanges.some(([a, b]) => idx >= a && idx < b);
+  }
+
+  // 2. Compute top-level segments (brace depth 0, outside classes)
+  const topDepthMask = new Uint8Array(src.length);
+  {
+    let depth = 0;
+    for (let i = 0; i < src.length; i++) {
+      if (src[i] === "{") depth++;
+      topDepthMask[i] = depth;
+      if (src[i] === "}") depth = Math.max(0, depth - 1);
+    }
+  }
+
+  const knownTypes = [
+    "long\\s+long", "long\\s+double", "long", "short",
+    "int64_t", "uint64_t", "int32_t", "uint32_t",
+    "void", "int", "double", "float", "bool", "char", "size_t", "string", "auto",
+    "vector\\s*<[^>]+>", "map\\s*<[^>]+>", "unordered_map\\s*<[^>]+>",
+    "set\\s*<[^>]+>", "unordered_set\\s*<[^>]+>", "pair\\s*<[^>]+>",
+    ...Array.from(classNames)
+  ].join("|");
+
+  // 3. Extract top-level function definitions & forward declarations
+  const funcDecls = new Map();
+  const funcDefs = new Map();
+  const funcSigs = new Map();
+
+  const fnRe = new RegExp(
+    `(?:^|[;\\n])[ \\t]*(?:inline\\s+|static\\s+|extern\\s+|constexpr\\s+)*(?:const\\s+)?(?:unsigned\\s+|signed\\s+|struct\\s+|class\\s+)*(${knownTypes})(?:\\s*[\\*&]+\\s*|\\s+)([A-Za-z_]\\w*)\\s*\\(([^;{}]*)\\)\\s*(?:const)?\\s*(\\{|;)`,
+    "g"
+  );
+  let fm;
+  while ((fm = fnRe.exec(src)) !== null) {
+    const matchStart = fm.index + (fm[0][0] === ";" || fm[0][0] === "\n" ? 1 : 0);
+    if (topDepthMask[matchStart] !== 0 || inClassRange(matchStart)) continue;
+    const rawRet = fm[1].trim();
+    const fnName = fm[2];
+    const paramsStr = fm[3];
+    const terminator = fm[4];
+    if (KW_SET.has(fnName) || ["if", "for", "while", "switch", "return"].includes(fnName)) continue;
+
+    const startLine = getLineNumberAt(src, matchStart);
+    const params = parseCppFuncParams(paramsStr);
+    const minArgs = params.filter(p => !p.hasDefault).length;
+    const maxArgs = params.length;
+    const returnBase = normalizeCppBaseType(rawRet);
+
+    if (terminator === ";") {
+      const sig = { name: fnName, rawRet, returnBase, params, minArgs, maxArgs, line: startLine };
+      if (!funcDecls.has(fnName)) funcDecls.set(fnName, sig);
+      if (!funcSigs.has(fnName)) funcSigs.set(fnName, sig);
+    } else {
+      const braceStart = fnRe.lastIndex - 1;
+      let depth = 1, i = braceStart + 1;
+      while (i < src.length && depth > 0) {
+        if (src[i] === "{") depth++;
+        else if (src[i] === "}") depth--;
+        i++;
+      }
+      if (depth !== 0) continue;
+      const body = src.slice(braceStart + 1, i - 1);
+      const endLine = getLineNumberAt(src, i - 1);
+      const lineCount = endLine - startLine + 1;
+      const defInfo = {
+        name: fnName, rawRet, returnBase, params, minArgs, maxArgs,
+        line: startLine, endLine, lineCount, body, bodyStartOffset: braceStart + 1
+      };
+      if (!funcDefs.has(fnName)) funcDefs.set(fnName, []);
+      const existingDefs = funcDefs.get(fnName);
+      if (existingDefs.some(d => d.params.length === params.length)) {
+        issues.push({
+          line: startLine,
+          severity: "error",
+          message: `Ошибка компоновки (Linker error): повторное определение функции '${fnName}' (строка ${startLine})`
+        });
+      }
+      existingDefs.push(defInfo);
+      if (!funcSigs.has(fnName)) funcSigs.set(fnName, defInfo);
+
+      if (lineCount > 30) {
+        issues.push({
+          line: startLine,
+          severity: "warn",
+          message: `Стиль: функция '${fnName}' длиннее 30 строк (${lineCount} стр.) — рекомендуется разбить на части`
+        });
+      }
+      if (fnName !== "main" && !/^[a-z][a-zA-Z0-9]*$/.test(fnName)) {
+        issues.push({
+          line: startLine,
+          severity: "warn",
+          message: `Стиль: имя функции '${fnName}' не в camelCase (строка ${startLine})`
+        });
+      }
+      fnRe.lastIndex = i;
+    }
+  }
+
+  // 4. Linker check: declared but never defined
+  for (const [fnName, decl] of funcDecls.entries()) {
+    if (!funcDefs.has(fnName)) {
+      issues.push({
+        line: decl.line,
+        severity: "error",
+        message: `Ошибка компоновки (Linker error): функция '${fnName}' объявлена (строка ${decl.line}), но не определена`
+      });
+    }
+  }
+
+  // 5. Extract global variables at top level
+  const globalVars = new Map();
+  const globalDeclRe = new RegExp(
+    `(?:^|[;\\n])[ \\t]*(const\\s+|constexpr\\s+|static\\s+)*(?:unsigned\\s+|signed\\s+|struct\\s+|class\\s+)*(${knownTypes})(?:\\s*[\\*&]+\\s*|\\s+)([^;{}()]+);`,
+    "g"
+  );
+  let gm;
+  while ((gm = globalDeclRe.exec(src)) !== null) {
+    const matchStart = gm.index + (gm[0][0] === ";" || gm[0][0] === "\n" ? 1 : 0);
+    if (topDepthMask[matchStart] !== 0 || inClassRange(matchStart)) continue;
+    const rawType = gm[2].trim();
+    if (rawType === "void") continue;
+    const isConst = /\b(?:const|constexpr)\b/.test(gm[0].slice(0, gm[0].indexOf(gm[3])));
+    const line = getLineNumberAt(src, matchStart);
+    const baseType = normalizeCppBaseType(rawType);
+    const decls = splitTopLevel(gm[3].trim(), ",");
+    for (const d of decls) {
+      const cleanD = d.trim().replace(/^[*&]+/, "");
+      const nm = cleanD.match(/^([A-Za-z_]\w*)/);
+      if (!nm) continue;
+      const vName = nm[1];
+      if (KW_SET.has(vName) || funcSigs.has(vName)) continue;
+      globalVars.set(vName, { name: vName, baseType, isConst, line });
+      if (!isConst) {
+        nonConstGlobals.add(vName);
+        issues.push({
+          line,
+          severity: "warn",
+          message: `Глобальная переменная '${vName}' (строка ${line}): избегайте изменяемых глобальных переменных или используйте const`
+        });
+      }
+    }
+  }
+
+  const forInitRe = new RegExp(`\\bfor\\s*\\(\\s*(?:const\\s+)?(?:unsigned\\s+|signed\\s+)?(${knownTypes})(?:\\s*[\\*&]+\\s*|\\s+)([A-Za-z_]\\w*)`);
+  const localDeclLineRe = new RegExp(`^(?:const\\s+|constexpr\\s+|static\\s+)*(?:unsigned\\s+|signed\\s+|struct\\s+|class\\s+)*(${knownTypes})(?:\\s*[\\*&]+\\s*|\\s+)(.+)$`);
+
+  function collectLocalsInBody(bodyStr, bodyBaseLine) {
+    const locals = [];
+    const lines = bodyStr.split("\n");
+    let scopeSeq = 0;
+    const scopeIdStack = [0];
+
+    for (let li = 0; li < lines.length; li++) {
+      const ln = lines[li];
+      const absLine = bodyBaseLine + li;
+
+      const forInitM = ln.match(forInitRe);
+      if (forInitM && !KW_SET.has(forInitM[2])) {
+        locals.push({ name: forInitM[2], baseType: normalizeCppBaseType(forInitM[1]), line: absLine, scopeId: scopeIdStack[scopeIdStack.length - 1], isForInit: true });
+      }
+
+      if (!/^\s*for\s*\(/.test(ln) && !/^\s*return\b/.test(ln)) {
+        const stmts = ln.split(";");
+        for (const st of stmts) {
+          const t = st.trim();
+          if (!t) continue;
+          const dm = t.match(localDeclLineRe);
+          if (dm && dm[1].trim() !== "void") {
+            const baseType = normalizeCppBaseType(dm[1]);
+            for (const part of splitTopLevel(dm[2], ",")) {
+              const nm = part.trim().replace(/^[*&]+/, "").match(/^([A-Za-z_]\w*)/);
+              if (nm && !KW_SET.has(nm[1])) {
+                const isArr = /\[[^\]]*\]/.test(part.includes("=") ? part.slice(0, part.indexOf("=")) : part);
+                locals.push({ name: nm[1], baseType: isArr ? "array" : baseType, line: absLine, scopeId: scopeIdStack[scopeIdStack.length - 1] });
+              }
+            }
+          }
+        }
+      }
+
+      for (const ch of ln) {
+        if (ch === "{") { scopeSeq++; scopeIdStack.push(scopeSeq); }
+        else if (ch === "}") { if (scopeIdStack.length > 1) scopeIdStack.pop(); }
+      }
+    }
+    return locals;
+  }
+
+  const allLocalNamesByFn = new Map();
+  for (const [fnName, defs] of funcDefs.entries()) {
+    for (const def of defs) {
+      const locs = collectLocalsInBody(def.body, def.line);
+      def._locals = locs;
+      for (const l of locs) {
+        if (!allLocalNamesByFn.has(l.name)) allLocalNamesByFn.set(l.name, new Set());
+        allLocalNamesByFn.get(l.name).add(fnName);
+      }
+    }
+  }
+
+  // 6. Inspect each function body: return rules, scope rules, shadowing, function calls
+  for (const [fnName, defs] of funcDefs.entries()) {
+    for (const def of defs) {
+      const bodyLines = def.body.split("\n");
+      const scopeStack = [new Map()];
+      for (const p of def.params) {
+        if (p.name) scopeStack[0].set(p.name, { name: p.name, baseType: p.baseType, line: def.line });
+      }
+      const closedBlockVars = new Map();
+      const declaredLaterInFn = new Map();
+      for (const l of def._locals || []) {
+        if (!declaredLaterInFn.has(l.name)) declaredLaterInFn.set(l.name, l.line);
+      }
+
+      function lookupVisibleVar(name, curLine) {
+        for (let s = scopeStack.length - 1; s >= 0; s--) {
+          if (scopeStack[s].has(name)) return scopeStack[s].get(name);
+        }
+        if (globalVars.has(name) && globalVars.get(name).line < curLine) {
+          return globalVars.get(name);
+        }
+        return null;
+      }
+
+      let hasValueReturn = false;
+
+      for (let li = 0; li < bodyLines.length; li++) {
+        const ln = bodyLines[li];
+        const absLine = def.line + li;
+        const trimmed = ln.trim();
+        if (!trimmed) continue;
+
+        const newlyDeclaredOnLine = new Set();
+        const forM = trimmed.match(forInitRe);
+        let pendingForVar = null;
+        if (forM && /^for\s*\(/.test(trimmed) && !KW_SET.has(forM[2])) {
+          pendingForVar = { name: forM[2], baseType: normalizeCppBaseType(forM[1]), line: absLine };
+          newlyDeclaredOnLine.add(forM[2]);
+          if (globalVars.has(forM[2]) && globalVars.get(forM[2]).line < absLine) {
+            issues.push({
+              line: absLine,
+              severity: "warn",
+              message: `Конфликт имён: локальная переменная '${forM[2]}' (строка ${absLine}) перекрывает глобальную переменную (строка ${globalVars.get(forM[2]).line})`
+            });
+          }
+        } else if (!/^for\s*\(/.test(trimmed) && !/^return\b/.test(trimmed)) {
+          for (const st of trimmed.split(";")) {
+            const t = st.replace(/^[\s{}]+/, "").trim();
+            if (!t) continue;
+            const openedInline = /^\s*\{/.test(st);
+            if (openedInline) scopeStack.push(new Map());
+            const dm = t.match(localDeclLineRe);
+            if (dm && dm[1].trim() !== "void") {
+              const baseType = normalizeCppBaseType(dm[1]);
+              for (const part of splitTopLevel(dm[2], ",")) {
+                const nm = part.trim().replace(/^[*&]+/, "").match(/^([A-Za-z_]\w*)/);
+                if (nm && !KW_SET.has(nm[1])) {
+                  const vName = nm[1];
+                  const isArr = /\[[^\]]*\]/.test(part.includes("=") ? part.slice(0, part.indexOf("=")) : part);
+                  const isConstLocal = /\b(?:const|constexpr)\b/.test(t.slice(0, t.indexOf(dm[2])));
+                  newlyDeclaredOnLine.add(vName);
+                  scopeStack[scopeStack.length - 1].set(vName, { name: vName, baseType: isArr ? "array" : baseType, isConst: isConstLocal, line: absLine });
+                  if (globalVars.has(vName) && globalVars.get(vName).line < absLine) {
+                    issues.push({
+                      line: absLine,
+                      severity: "warn",
+                      message: `Конфликт имён: локальная переменная '${vName}' (строка ${absLine}) перекрывает глобальную переменную (строка ${globalVars.get(vName).line})`
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Check modification of const/constexpr variables
+        const mutRe = /(?<![.\w>])([A-Za-z_]\w*)\s*(?:[+\-*/%]?=(?!=)|\+\+|--)/g;
+        let mm;
+        while ((mm = mutRe.exec(ln)) !== null) {
+          const vName = mm[1];
+          if (newlyDeclaredOnLine.has(vName)) continue;
+          const vInfo = lookupVisibleVar(vName, absLine);
+          if (vInfo && vInfo.isConst) {
+            issues.push({
+              line: absLine,
+              severity: "error",
+              message: `Ошибка const: нельзя изменять константную переменную '${vName}' (строка ${absLine})`
+            });
+          }
+        }
+        const preMutRe = /(?:\+\+|--)\s*([A-Za-z_]\w*)\b/g;
+        let pmm;
+        while ((pmm = preMutRe.exec(ln)) !== null) {
+          const vName = pmm[1];
+          const vInfo = lookupVisibleVar(vName, absLine);
+          if (vInfo && vInfo.isConst) {
+            issues.push({
+              line: absLine,
+              severity: "error",
+              message: `Ошибка const: нельзя изменять константную переменную '${vName}' (строка ${absLine})`
+            });
+          }
+        }
+
+        // Check return statements
+        const retRe = /\breturn\b([^;]*);/g;
+        let rm;
+        while ((rm = retRe.exec(ln)) !== null) {
+          const retExpr = rm[1].trim();
+          if (def.returnBase === "void") {
+            if (retExpr.length > 0) {
+              issues.push({
+                line: absLine,
+                severity: "error",
+                message: `Ошибка return: функция '${fnName}' имеет тип void и не может возвращать значение (строка ${absLine})`
+              });
+            }
+          } else {
+            if (retExpr.length === 0) {
+              issues.push({
+                line: absLine,
+                severity: "error",
+                message: `Ошибка return: функция '${fnName}' должна возвращать значение типа '${def.rawRet}' (строка ${absLine})`
+              });
+            } else {
+              hasValueReturn = true;
+              const exprType = inferCppExprType(retExpr, literals, n => lookupVisibleVar(n, absLine), funcSigs);
+              if (!areCppTypesCompatible(def.returnBase, exprType)) {
+                issues.push({
+                  line: absLine,
+                  severity: "error",
+                  message: `Несоответствие типа return: функция '${fnName}' возвращает '${def.rawRet}', но возвращается '${exprType}' (строка ${absLine})`
+                });
+              }
+            }
+          }
+        }
+
+        // Check function calls on this line
+        const callRe = /(?<![.\w>])([A-Za-z_]\w*)\s*\(/g;
+        let clm;
+        while ((clm = callRe.exec(ln)) !== null) {
+          const callee = clm[1];
+          if (KW_SET.has(callee) || TYPE_SET.has(callee) || STD_SET.has(callee) || CPP_BUILTIN_CALLS.has(callee) || classNames.has(callee)) continue;
+          if (lookupVisibleVar(callee, absLine)) continue;
+          const beforeCall = ln.slice(0, clm.index).trim();
+          const lastTok = (beforeCall.match(/([A-Za-z_]\w*)$/) || [])[1];
+          if (lastTok && (TYPE_SET.has(lastTok) || classNames.has(lastTok))) continue;
+
+          const argStart = callRe.lastIndex;
+          let pDepth = 1, pPos = argStart;
+          while (pPos < ln.length && pDepth > 0) {
+            if (ln[pPos] === "(") pDepth++;
+            else if (ln[pPos] === ")") pDepth--;
+            pPos++;
+          }
+          const argsStr = pDepth === 0 ? ln.slice(argStart, pPos - 1).trim() : "";
+
+          const knownDecl = funcDecls.get(callee);
+          const knownDefs = funcDefs.get(callee);
+          if (!knownDecl && !knownDefs) {
+            issues.push({
+              line: absLine,
+              severity: "error",
+              message: `Ошибка компиляции: функция '${callee}' не объявлена (строка ${absLine})`
+            });
+            continue;
+          }
+
+          const earliestLine = Math.min(
+            knownDecl ? knownDecl.line : Infinity,
+            knownDefs ? Math.min(...knownDefs.map(d => d.line)) : Infinity
+          );
+          if (earliestLine > absLine) {
+            issues.push({
+              line: absLine,
+              severity: "error",
+              message: `Ошибка компиляции: функция '${callee}' вызвана на строке ${absLine} до объявления (объявлена на строке ${earliestLine})`
+            });
+          }
+
+          const args = argsStr ? splitTopLevel(argsStr, ",") : [];
+          const candidateSigs = [];
+          if (knownDecl) candidateSigs.push(knownDecl);
+          if (knownDefs) candidateSigs.push(...knownDefs);
+
+          const arityMatch = candidateSigs.find(s => args.length >= s.minArgs && args.length <= s.maxArgs);
+          if (!arityMatch) {
+            const refSig = candidateSigs[0];
+            const expStr = refSig.minArgs === refSig.maxArgs ? `${refSig.minArgs}` : `${refSig.minArgs}–${refSig.maxArgs}`;
+            issues.push({
+              line: absLine,
+              severity: "error",
+              message: `Ошибка вызова '${callee}' (строка ${absLine}): ожидается ${expStr} арг., передано ${args.length}`
+            });
+          } else {
+            for (let ai = 0; ai < args.length; ai++) {
+              const pInfo = arityMatch.params[ai];
+              if (!pInfo) continue;
+              const argType = inferCppExprType(args[ai], literals, n => lookupVisibleVar(n, absLine), funcSigs);
+              if (!areCppTypesCompatible(pInfo.baseType, argType)) {
+                issues.push({
+                  line: absLine,
+                  severity: "error",
+                  message: `Несоответствие типа аргумента #${ai + 1} при вызове '${callee}' (строка ${absLine}): ожидается '${pInfo.rawType}', передан тип '${argType}'`
+                });
+              }
+            }
+          }
+        }
+
+        // Check out-of-scope / use-before-declaration variable references
+        const idRe = /(?<![.\w>])([A-Za-z_]\w*)\b(?!\s*\()/g;
+        let idm;
+        while ((idm = idRe.exec(ln)) !== null) {
+          const ident = idm[1];
+          if (ident.startsWith("__CPP_LIT_")) continue;
+          if (KW_SET.has(ident) || TYPE_SET.has(ident) || STD_SET.has(ident) || CPP_BUILTIN_CALLS.has(ident) || classNames.has(ident) || funcSigs.has(ident)) continue;
+          if (newlyDeclaredOnLine.has(ident)) continue;
+          if (lookupVisibleVar(ident, absLine)) continue;
+
+          if (closedBlockVars.has(ident)) {
+            issues.push({
+              line: absLine,
+              severity: "error",
+              message: `Ошибка области видимости: локальная переменная '${ident}' недоступна за пределами своего блока (строка ${absLine})`
+            });
+          } else if (declaredLaterInFn.has(ident) && declaredLaterInFn.get(ident) > absLine) {
+            issues.push({
+              line: absLine,
+              severity: "error",
+              message: `Ошибка области видимости: переменная '${ident}' использована на строке ${absLine} до объявления (строка ${declaredLaterInFn.get(ident)})`
+            });
+          } else if (globalVars.has(ident) && globalVars.get(ident).line > absLine) {
+            issues.push({
+              line: absLine,
+              severity: "error",
+              message: `Ошибка области видимости: глобальная переменная '${ident}' использована на строке ${absLine} до объявления (строка ${globalVars.get(ident).line})`
+            });
+          } else if (allLocalNamesByFn.has(ident) && !allLocalNamesByFn.get(ident).has(fnName)) {
+            const ownerFns = Array.from(allLocalNamesByFn.get(ident)).join(", ");
+            issues.push({
+              line: absLine,
+              severity: "error",
+              message: `Ошибка области видимости: локальная переменная '${ident}' (из ${ownerFns}) недоступна в '${fnName}' (строка ${absLine})`
+            });
+          }
+        }
+
+        // Update block scope stack for { and }
+        let inlineOpensSkipped = (trimmed.match(/(?:^|;)\s*\{/g) || []).length;
+        for (const ch of ln) {
+          if (ch === "{") {
+            if (inlineOpensSkipped > 0 && !pendingForVar) {
+              inlineOpensSkipped--;
+              continue;
+            }
+            const newScope = new Map();
+            if (pendingForVar) {
+              newScope.set(pendingForVar.name, pendingForVar);
+              pendingForVar = null;
+            }
+            scopeStack.push(newScope);
+          } else if (ch === "}") {
+            if (scopeStack.length > 1) {
+              const popped = scopeStack.pop();
+              for (const [k, v] of popped.entries()) closedBlockVars.set(k, v.line);
+            }
+          }
+        }
+      }
+
+      if (def.returnBase !== "void" && fnName !== "main" && !hasValueReturn) {
+        issues.push({
+          line: def.line,
+          severity: "error",
+          message: `Ошибка return: функция '${fnName}' с типом возврата '${def.rawRet}' должна возвращать значение (строка ${def.line})`
+        });
+      }
+    }
+  }
+
+  return { issues, nonConstGlobals };
+}
 
 // --- Живой линтер C++ ---
 function lintCppCode(cppCode) {
   const issues = [];
-  if (!cppCode.trim()) return issues;
+  if (!cppCode.trim()) return { issues, nonConstGlobals: new Set() };
   const delimErr = checkBalancedDelimiters(cppCode);
   if (delimErr) {
     issues.push({ line: delimErr.line, severity: "error", message: delimErr.message });
-    return issues;
+    return { issues, nonConstGlobals: new Set() };
   }
   const { cleanCode } = stripCommentsAndExtractLiterals(cppCode);
   if (!/\bmain\s*\(/.test(cleanCode)) {
@@ -3218,12 +4016,17 @@ function lintCppCode(cppCode) {
     }
     if (/^(?:return\b|using\s+namespace\b|cout\s*<<|cin\s*>>)/.test(ln)) {
       const nextTrim = (lines[i + 1] || "").trim();
-      if (!/[;{}]$/.test(ln) && !/^(?:<<|>>|\?|:|\|\||&&|\.)/.test(nextTrim)) {
+      const continuesCurrent = /(?:<<|>>|[(\[,+\-*/=&|?:])$/.test(ln) || /^return$/.test(ln);
+      const continuesNext = /^(?:<<|>>|\?|:|\|\||&&|\.)/.test(nextTrim);
+      if (!/[;{}]$/.test(ln) && !continuesCurrent && !continuesNext) {
         issues.push({ line: lnNum, severity: "warn", message: `Возможно, пропущена точка с запятой ';' на строке ${lnNum}` });
       }
     }
   }
-  return issues;
+  const sem = analyzeCppSemantics(cppCode);
+  issues.push(...sem.issues);
+  issues.sort((a, b) => (a.severity === b.severity ? a.line - b.line : (a.severity === "error" ? -1 : 1)));
+  return { issues, nonConstGlobals: sem.nonConstGlobals };
 }
 
 function scheduleLiveLint() {
@@ -3231,27 +4034,95 @@ function scheduleLiveLint() {
   lintTimer = setTimeout(runLiveLintNow, 260);
 }
 
+function renderProblemsPanel() {
+  const cnt = lintIssues.length;
+  const hasErr = lintIssues.some(x => x.severity === "error");
+  problemsTabCount.textContent = String(cnt);
+  problemsTabCount.className = "out-tab-count" + (hasErr ? " has-err" : (cnt > 0 ? " has-warn" : ""));
+
+  if (!cnt) {
+    problemsList.innerHTML = `<div style="color:var(--success);font-weight:600;padding:4px 2px;">✓ Ошибок и предупреждений не обнаружено.</div>`;
+    return;
+  }
+  problemsList.innerHTML = lintIssues.map((it, idx) => {
+    const isErr = it.severity === "error";
+    return `<div class="problem-item ${isErr ? "is-err" : "is-warn"}" data-line="${it.line}" data-idx="${idx}" title="Клик — перейти к строке ${it.line}">
+      <span class="problem-badge ${isErr ? "err" : "warn"}">${isErr ? "✕ Ошибка" : "⚠ Предупреждение"}</span>
+      <span class="problem-line">Стр ${it.line}</span>
+      <span class="problem-msg">${escapeHtml(it.message)}</span>
+    </div>`;
+  }).join("");
+}
+
+problemsList.addEventListener("click", (e) => {
+  const item = e.target.closest(".problem-item");
+  if (!item) return;
+  const ln = parseInt(item.getAttribute("data-line"), 10);
+  if (!Number.isNaN(ln)) jumpToLine(ln);
+});
+
 function runLiveLintNow() {
-  lintIssues = lintCppCode(expandFoldedBlocks(codeInput.value));
+  const expanded = expandFoldedBlocks(codeInput.value);
+  const activeTab = getActiveTab();
+  const isHeaderFile = activeTab && /\.(?:h|hpp)$/i.test(activeTab.name);
+  const res = lintCppCode(expanded);
+
+  // Для .h файлов или файлов с #include "..." не показываем ложные ошибки про отсутствие main()/определений из соседних вкладок
+  let filtered = res.issues;
+  if (isHeaderFile) {
+    filtered = filtered.filter(x => !/Не найдена точка входа|Linker error.*не определена/.test(x.message));
+  } else if (/^\s*#include\s*"[^"]+"/m.test(expanded) && tabs.length > 1) {
+    const otherCpp = tabs
+      .filter(t => t.id !== (activeTab && activeTab.id) && /\.(?:cpp|cc|cxx|h|hpp)$/i.test(t.name))
+      .map(t => t.code || "")
+      .join("\n");
+    filtered = filtered.filter(x => {
+      const undefM = x.message.match(/функция '([A-Za-z_]\w*)' не объявлена/);
+      if (undefM && new RegExp(`\\b${undefM[1]}\\s*\\(`).test(otherCpp)) return false;
+      const linkM = x.message.match(/функция '([A-Za-z_]\w*)' объявлена .* но не определена/);
+      if (linkM && new RegExp(`\\b${linkM[1]}\\s*\\([^;{]*\\)\\s*\\{`).test(otherCpp)) return false;
+      return true;
+    });
+  }
+
+  lintIssues = filtered;
+  currentNonConstGlobals = res.nonConstGlobals;
+  lintJumpIdx = 0;
+
   if (!lintIssues.length) {
     lintBadge.className = "status-pill status-ok";
     lintBadge.textContent = "✓ Синтаксис OK";
+    lintBadge.title = "Живая проверка синтаксиса C++ — проблем не найдено";
     lintBanner.classList.remove("open", "is-err");
   } else {
     const first = lintIssues[0];
     const hasErr = lintIssues.some(x => x.severity === "error");
     lintBadge.className = "status-pill " + (hasErr ? "status-err" : "status-warn");
-    lintBadge.textContent = `${hasErr ? "✕" : "⚠"} ${lintIssues.length} ${lintIssues.length === 1 ? "проблема" : "проблемы"}`;
+    const cnt = lintIssues.length;
+    const word = cnt === 1 ? "проблема" : (cnt >= 2 && cnt <= 4 ? "проблемы" : "проблем");
+    lintBadge.textContent = `${hasErr ? "✕" : "⚠"} ${cnt} ${word}`;
+    lintBadge.title = lintIssues.map(x => `${x.severity === "error" ? "✕" : "⚠"} ${x.message}`).join("\n");
     lintBannerText.textContent = first.message;
     lintBanner.classList.add("open");
     lintBanner.classList.toggle("is-err", hasErr);
   }
+  renderProblemsPanel();
   lastGutterSig = "";
   updateEditorUI();
 }
 
-lintBadge.addEventListener("click", () => { if (lintIssues.length) jumpToLine(lintIssues[0].line); });
-lintJumpBtn.addEventListener("click", () => { if (lintIssues.length) jumpToLine(lintIssues[0].line); });
+function jumpToNextLintIssue() {
+  if (!lintIssues.length) return;
+  if (lintIssues.length > 1) switchOutputTab("problems");
+  const issue = lintIssues[lintJumpIdx % lintIssues.length];
+  lintBannerText.textContent = issue.message;
+  lintBanner.classList.toggle("is-err", issue.severity === "error");
+  jumpToLine(issue.line);
+  lintJumpIdx = (lintJumpIdx + 1) % lintIssues.length;
+}
+
+lintBadge.addEventListener("click", jumpToNextLintIssue);
+lintJumpBtn.addEventListener("click", jumpToNextLintIssue);
 
 codeInput.addEventListener("input", () => {
   rememberCursorPosition();
@@ -3260,7 +4131,6 @@ codeInput.addEventListener("input", () => {
   updateEditorUI();
   triggerAutocomplete(false);
   scheduleLiveLint();
-  broadcastSync("code");
   if (findBar.classList.contains("open")) refreshFindMatches(false);
 });
 codeInput.addEventListener("click", () => { rememberCursorPosition(); hideAutocomplete(); updateEditorUI(); });
@@ -3276,7 +4146,6 @@ codeInput.addEventListener("scroll", syncEditorScroll);
 stdinInput.addEventListener("input", () => {
   updateStdinBadge();
   persistTabs();
-  broadcastSync("stdin");
 });
 
 const AUTO_PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
@@ -3346,7 +4215,6 @@ codeInput.addEventListener("keydown", (e) => {
       rememberCursorPosition();
       saveHistoryState(true);
       updateEditorUI();
-      broadcastSync("code");
       return;
     }
   }
@@ -3374,7 +4242,6 @@ codeInput.addEventListener("keydown", (e) => {
     rememberCursorPosition();
     saveHistoryState(true);
     updateEditorUI();
-    broadcastSync("code");
     return;
   }
 
@@ -3403,7 +4270,6 @@ codeInput.addEventListener("keydown", (e) => {
     rememberCursorPosition();
     saveHistoryState(true);
     updateEditorUI();
-    broadcastSync("code");
     return;
   }
 
@@ -3449,7 +4315,6 @@ codeInput.addEventListener("keydown", (e) => {
     rememberCursorPosition();
     saveHistoryState(true);
     updateEditorUI();
-    broadcastSync("code");
   }
 });
 
@@ -3468,7 +4333,6 @@ function clearEditorField(alsoClearAllIde = false) {
     saveHistoryState(true);
     runLiveLintNow();
     updateEditorUI();
-    broadcastSync("code");
   }
   if (alsoClearAllIde) {
     stdinInput.value = "";
@@ -3478,7 +4342,6 @@ function clearEditorField(alsoClearAllIde = false) {
     statusBadge.className = "status-pill status-idle";
     statusBadge.textContent = "Очищено";
     persistTabs();
-    broadcastSync("stdin");
   }
   codeInput.focus();
 }
@@ -3498,7 +4361,6 @@ resetMainBtn.addEventListener("click", () => {
   saveHistoryState(true);
   runLiveLintNow();
   updateEditorUI();
-  broadcastSync("code");
 });
 
 clearConsoleBtn.addEventListener("click", () => {
@@ -3549,6 +4411,34 @@ async function copyConsoleOutput() {
 
 copyConsoleBtn.addEventListener("click", copyConsoleOutput);
 
+let copyCodeFeedbackTimer = null;
+copyCodeBtn.addEventListener("click", async () => {
+  const codeText = expandFoldedBlocks(codeInput.value);
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(codeText);
+      ok = true;
+    }
+  } catch (_) {}
+  if (!ok) {
+    const ta = document.createElement("textarea");
+    ta.value = codeText;
+    ta.style.cssText = "position:fixed;top:-9999px;opacity:0;";
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  if (copyCodeFeedbackTimer) clearTimeout(copyCodeFeedbackTimer);
+  copyCodeBtn.textContent = ok ? "✅ Скопировано" : "⚠️ Ошибка";
+  if (ok) copyCodeBtn.classList.add("btn-copy-ok");
+  copyCodeFeedbackTimer = setTimeout(() => {
+    copyCodeBtn.textContent = "📋 Код";
+    copyCodeBtn.classList.remove("btn-copy-ok");
+  }, 1500);
+});
+
 constructSelect.addEventListener("change", () => {
   const key = constructSelect.value;
   if (key) { insertCppConstruct(key); constructSelect.value = ""; }
@@ -3558,51 +4448,6 @@ document.querySelectorAll(".chip[data-construct]").forEach(btn => {
   btn.addEventListener("mousedown", (e) => e.preventDefault());
   btn.addEventListener("click", () => insertCppConstruct(btn.getAttribute("data-construct")));
 });
-
-// --- Локальная компиляция через системный g++ на LAN-сервере (cpp_studio_server.py) ---
-function getLanServerBaseUrl() {
-  if (connectedBaseUrl) return connectedBaseUrl;
-  const typed = (typeof clientHostInput !== "undefined" && clientHostInput && clientHostInput.value.trim()) ? clientHostInput.value.trim() : "";
-  if (typed) return /^https?:\/\//i.test(typed) ? typed.replace(/\/+$/, "") : `http://${typed.replace(/\/+$/, "")}`;
-  return "";
-}
-
-async function runViaLanGpp(code, stdin) {
-  const baseUrl = getLanServerBaseUrl();
-  if (!baseUrl) throw new Error("Адрес локального сервера cpp_studio_server.py не задан.");
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
-  try {
-    const headers = { "Content-Type": "application/json" };
-    const tok = getActiveLanToken();
-    if (tok) headers["X-IDE-Token"] = tok;
-    const res = await fetch(`${baseUrl}/api/compile`, {
-      method: "POST",
-      signal: ctrl.signal,
-      headers,
-      body: JSON.stringify({ code, stdin, std: "c++20" })
-    });
-    if (!res.ok) throw new Error(`LAN Server HTTP ${res.status}`);
-    const data = await res.json();
-    if (data.gppAvailable === false) throw new Error(data.error || "Системный компилятор g++ не найден на сервере.");
-    if (!data.ok) {
-      const errText = data.stderr || data.error || "Ошибка компиляции g++.";
-      const match = errText.match(/:(\d+):(?:\d+:)?\s*error:/);
-      if (match) errorLineNum = parseInt(match[1], 10);
-      updateEditorUI();
-      return { ok: false, engine: data.compiler || "Системный g++ (LAN)", output: errText, memoryBytes: null };
-    }
-    const combined = [data.stdout, data.stderr].filter(Boolean).join("\n") || "(Программа завершилась с кодом 0 без вывода)";
-    return {
-      ok: true,
-      engine: data.compiler || "Системный g++ (LAN)",
-      output: combined,
-      memoryBytes: typeof data.memoryBytes === "number" ? data.memoryBytes : (new Blob([code, stdin, combined]).size + 32768)
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 // --- Облачная компиляция: Godbolt и Wandbox ---
 async function runViaGodbolt(code, stdin) {
@@ -3801,6 +4646,47 @@ function cleanCppParamList(paramsStr) {
   }).filter(Boolean).join(", ");
 }
 
+function extractParamNames(cleanParamsStr) {
+  const names = new Set();
+  if (!cleanParamsStr) return names;
+  for (const part of splitTopLevel(cleanParamsStr, ",")) {
+    const m = part.trim().match(/^([A-Za-z_]\w*)/);
+    if (m) names.add(m[1]);
+  }
+  return names;
+}
+
+function rewriteMemberBodyFields(body, fieldSet, shadowedNames) {
+  if (!fieldSet.size) return body;
+  const activeFields = Array.from(fieldSet).filter(f => !shadowedNames.has(f));
+  if (!activeFields.length) return body;
+  const fieldPattern = new RegExp(`\\b(${activeFields.join("|")})\\b`, "g");
+  return body.replace(fieldPattern, (mWord, word, offset, fullStr) => {
+    const before = fullStr.slice(Math.max(0, offset - 6), offset);
+    if (before.endsWith("this.") || before.endsWith(".") || before.endsWith("->")) return mWord;
+    return `this.${word}`;
+  });
+}
+
+function stripForwardDeclarations(code, classNames) {
+  const baseTypes = [
+    "long\\s+long", "long\\s+double", "long", "short",
+    "int64_t", "uint64_t", "int32_t", "uint32_t",
+    "int", "double", "float", "bool", "char", "size_t", "string", "auto", "void",
+    "vector\\s*<[^>]+>", ...Array.from(classNames)
+  ].join("|");
+  const protoRe = new RegExp(
+    `^[ \\t]*(?:inline\\s+|static\\s+|extern\\s+|constexpr\\s+)*(?:unsigned\\s+|signed\\s+|struct\\s+|class\\s+)*(?:${baseTypes})(?:\\s*[\\*&]+\\s*|\\s+)[A-Za-z_]\\w*\\s*\\(([^;{}]*)\\)\\s*(?:const)?\\s*;[ \\t]*$`,
+    "gm"
+  );
+  const typeHintRe = /\b(?:int|double|float|bool|char|void|string|long|short|size_t|auto|const|unsigned|signed|vector|map|set|pair)\b/;
+  return code.replace(protoRe, (fullMatch, params) => {
+    const p = params.trim();
+    if (!p || typeHintRe.test(p)) return "";
+    return fullMatch;
+  });
+}
+
 function transformScalarDeclarations(code, classNames) {
   const customTypes = Array.from(classNames);
   const baseTypes = [
@@ -3810,17 +4696,17 @@ function transformScalarDeclarations(code, classNames) {
   ];
   const allTypesGroup = [...baseTypes, ...customTypes].join("|");
   const scalarTypePattern = new RegExp(
-    `(^|[;{\\n])\\s*(?:const\\s+|constexpr\\s+|static\\s+)*(?:unsigned\\s+|signed\\s+|struct\\s+|class\\s+)*(${allTypesGroup})(\\s*[\\*&]+\\s*|\\s+)([^;{}]+);`,
+    `(?<=^|[;{\\n])[ \\t]*(?:const\\s+|constexpr\\s+|static\\s+)*(?:unsigned\\s+|signed\\s+|struct\\s+|class\\s+)*(${allTypesGroup})(\\s*[\\*&]+\\s*|\\s+)((?:[^;{}]|\\{[^{};]*\\})+);`,
     "gm"
   );
 
-  return code.replace(scalarTypePattern, (fullMatch, prefix, matchedType, ptrOrSpace, declsPart) => {
+  return code.replace(scalarTypePattern, (fullMatch, matchedType, ptrOrSpace, declsPart) => {
     const trimmedDecls = declsPart.trim();
     const isPointerType = ptrOrSpace.includes("*");
     if (matchedType === "void" && !isPointerType) return fullMatch;
     if (!isPointerType && classNames.has(matchedType) && /^[A-Za-z_]\w*\s*\([^)]*\)\s*$/.test(trimmedDecls)) {
       const m = trimmedDecls.match(/^([A-Za-z_]\w*)\s*\(([^)]*)\)$/);
-      if (m) return `${prefix} let ${m[1]} = new ${matchedType}(${m[2]});`;
+      if (m) return ` let ${m[1]} = new ${matchedType}(${m[2]});`;
     }
     const isIntType = !isPointerType && /^(?:int|long(?:\s+long)?|short|size_t|int\d+_t|uint\d+_t)$/.test(matchedType.trim());
     const declarators = splitTopLevel(trimmedDecls, ",");
@@ -3859,8 +4745,34 @@ function transformScalarDeclarations(code, classNames) {
       if (parenInit) return (!itemHasStar && classNames.has(matchedType)) ? `${parenInit[1]} = new ${matchedType}(${parenInit[2].trim()})` : `${parenInit[1]} = ${parenInit[2].trim()}`;
       return `${item} = ${defaultVal}`;
     });
-    return `${prefix} let ${jsDeclarators.join(", ")};`;
+    return ` let ${jsDeclarators.join(", ")};`;
   });
+}
+
+function replaceBalancedBraceBlocks(src, headerRe, transformer) {
+  let out = "", lastIdx = 0, match;
+  headerRe.lastIndex = 0;
+  while ((match = headerRe.exec(src)) !== null) {
+    const braceStart = headerRe.lastIndex - 1;
+    let depth = 1, i = braceStart + 1;
+    while (i < src.length && depth > 0) {
+      if (src[i] === "{") depth++;
+      else if (src[i] === "}") depth--;
+      i++;
+    }
+    if (depth !== 0) break;
+    const body = src.slice(braceStart + 1, i - 1);
+    const replacement = transformer(match, body);
+    if (replacement === null) {
+      headerRe.lastIndex = i;
+      continue;
+    }
+    out += src.slice(lastIdx, match.index) + replacement;
+    lastIdx = i;
+    headerRe.lastIndex = i;
+  }
+  out += src.slice(lastIdx);
+  return out;
 }
 
 function extractAndTransformClasses(src) {
@@ -3913,29 +4825,32 @@ function extractAndTransformClasses(src) {
     const fieldSet = new Set(fields.map(f => f.name));
     let hasExplicitCtor = false;
     const ctorNames = Array.from(new Set([className, tagName].filter(Boolean))).join("|");
-    const ctorRe = new RegExp(`\\b(?:${ctorNames})\\s*\\(([^)]*)\\)\\s*(?::\\s*([^{]*))?\\{([\\s\\S]*?)\\}`, "g");
-    clean = clean.replace(ctorRe, (__, params, initList, ctorBody) => {
+    const ctorRe = new RegExp(`\\b(?:${ctorNames})\\s*\\(([^)]*)\\)\\s*(?::\\s*([^{]*))?\\{`, "g");
+    clean = replaceBalancedBraceBlocks(clean, ctorRe, (m, ctorBody) => {
       hasExplicitCtor = true;
+      const cleanParams = cleanCppParamList(m[1]);
+      const paramNames = extractParamNames(cleanParams);
+      const initList = m[2] || "";
       let inits = fields.map(f => `this.${f.name} = ${f.init};`).join("\n");
       if (initList) {
         splitTopLevel(initList, ",").forEach(item => {
-          const m = item.trim().match(/^([A-Za-z_]\w*)\s*[\({]([^)}]+)[\)}]/);
-          if (m) inits += `\nthis.${m[1]} = ${m[2]};`;
+          const im = item.trim().match(/^([A-Za-z_]\w*)\s*[\({]([^)}]+)[\)}]/);
+          if (im) inits += `\nthis.${im[1]} = ${im[2]};`;
         });
       }
-      return `constructor(${cleanCppParamList(params)}) {\n${inits}\n${ctorBody}\n}`;
+      const rewrittenBody = rewriteMemberBodyFields(ctorBody, fieldSet, paramNames);
+      return `constructor(${cleanParams}) {\n${inits}\n${rewrittenBody}\n}`;
     });
 
     const methodRe = /\b(?:virtual\s+|inline\s+|static\s+)*(?:unsigned\s+|signed\s+|struct\s+|class\s+)*(?:long\s+long|long\s+double|long|short|void|bool|int|double|float|string|char|size_t|auto|[A-Za-z_]\w*)(?:\s*[\*&]+\s*|\s+)([A-Za-z_]\w*)\s*\(([^)]*)\)\s*(?:const)?\s*\{/g;
-    clean = clean.replace(methodRe, (fullHdr, mName, params) => ["if", "while", "for", "switch", "constructor"].includes(mName) ? fullHdr : `${mName}(${cleanCppParamList(params)}) {`);
-
-    if (fieldSet.size > 0) {
-      const fieldPattern = new RegExp(`\\b(${Array.from(fieldSet).join("|")})\\b`, "g");
-      clean = clean.replace(fieldPattern, (mWord, word, offset, fullStr) => {
-        const before = fullStr.slice(Math.max(0, offset - 6), offset);
-        return (before.endsWith("this.") || before.endsWith(".") || before.endsWith("->")) ? mWord : `this.${word}`;
-      });
-    }
+    clean = replaceBalancedBraceBlocks(clean, methodRe, (m, methodBody) => {
+      const mName = m[1];
+      if (["if", "while", "for", "switch", "constructor"].includes(mName)) return null;
+      const cleanParams = cleanCppParamList(m[2]);
+      const paramNames = extractParamNames(cleanParams);
+      const rewrittenBody = rewriteMemberBodyFields(methodBody, fieldSet, paramNames);
+      return `${mName}(${cleanParams}) {${rewrittenBody}}`;
+    });
 
     if (!hasExplicitCtor) {
       const autoCtorLines = fields.map((f, idx) => `this.${f.name} = __args.length > ${idx} ? __args[${idx}] : ${f.init};`);
@@ -3961,6 +4876,43 @@ function extractAndTransformClasses(src) {
   return { code: result, classNames, lineShifts };
 }
 
+function replaceCinChains(src, aw) {
+  let out = "", i = 0;
+  const re = /\bcin\s*>>/g;
+  let match;
+  while ((match = re.exec(src)) !== null) {
+    out += src.slice(i, match.index);
+    let pos = re.lastIndex;
+    let depthParen = 0, depthBracket = 0;
+    while (pos < src.length) {
+      const ch = src[pos];
+      if (ch === "(") depthParen++;
+      else if (ch === ")") {
+        if (depthParen === 0) break;
+        depthParen--;
+      } else if (ch === "[") depthBracket++;
+      else if (ch === "]") {
+        if (depthBracket === 0) break;
+        depthBracket--;
+      } else if (depthParen === 0 && depthBracket === 0 && (ch === ";" || ch === ",")) {
+        break;
+      }
+      pos++;
+    }
+    const varsChain = src.slice(re.lastIndex, pos).trim();
+    const vList = splitTopLevel(varsChain, ">>").filter(Boolean);
+    if (vList.length) {
+      out += `((__cinOk = true), ${vList.map(v => `(${v} = ${aw}__cinRead(${v}, ${JSON.stringify(v)}), __cinOk)`).join(" && ")})`;
+    } else {
+      out += src.slice(match.index, pos);
+    }
+    i = pos;
+    re.lastIndex = pos;
+  }
+  out += src.slice(i);
+  return out;
+}
+
 function mapGenLineToOrig(genLine, lineShifts) {
   let mapped = genLine;
   for (const sh of lineShifts) {
@@ -3973,7 +4925,24 @@ function instrumentCppJsForDebug(jsSrc, lineShifts = []) {
   const lines = jsSrc.split("\n");
   const out = [];
   const scopeStack = [new Set()];
+  const blockKindStack = ["top"]; // "top" | "class" | "fn" | "block"
   let braceDepth = 0;
+
+  function findNextNonEmpty(startIdx) {
+    for (let k = startIdx; k < lines.length; k++) {
+      const t = lines[k].trim();
+      if (t) return t;
+    }
+    return "";
+  }
+
+  function findPrevNonEmpty(startIdx) {
+    for (let k = startIdx; k >= 0; k--) {
+      const t = lines[k].trim();
+      if (t) return t;
+    }
+    return "";
+  }
 
   for (let i = 0; i < lines.length; i++) {
     const ln = lines[i];
@@ -3982,13 +4951,47 @@ function instrumentCppJsForDebug(jsSrc, lineShifts = []) {
 
     if (!trimmed) { out.push(ln); continue; }
 
-    // Отслеживаем вход в функцию / цикл и объявления переменных
+    const inClassDirectBody = blockKindStack[blockKindStack.length - 1] === "class";
+    const inExecutableBody = blockKindStack.includes("fn");
+
     const fnMatch = trimmed.match(/^(?:async\s+)?function\s+[A-Za-z_]\w*\s*\(([^)]*)\)\s*\{/);
     if (fnMatch) {
       out.push(ln);
       braceDepth++;
       const params = new Set(fnMatch[1].split(",").map(p => p.split("=")[0].trim()).filter(p => /^[A-Za-z_]\w*$/.test(p)));
       scopeStack.push(params);
+      blockKindStack.push("fn");
+      continue;
+    }
+
+    const classMatch = trimmed.match(/^class\s+[A-Za-z_]\w*\s*\{/);
+    if (classMatch) {
+      out.push(ln);
+      const opens = (trimmed.match(/\{/g) || []).length;
+      const closes = (trimmed.match(/\}/g) || []).length;
+      const net = opens - closes;
+      for (let k = 0; k < net; k++) {
+        braceDepth++;
+        scopeStack.push(new Set());
+        blockKindStack.push(k === 0 ? "class" : "block");
+      }
+      continue;
+    }
+
+    const methodMatch = inClassDirectBody && trimmed.match(/^(?:constructor|[A-Za-z_]\w*)\s*\(([^)]*)\)\s*\{/);
+    if (methodMatch) {
+      out.push(ln);
+      const opens = (trimmed.match(/\{/g) || []).length;
+      const closes = (trimmed.match(/\}/g) || []).length;
+      const net = opens - closes;
+      if (net > 0) {
+        const params = new Set(methodMatch[1].split(",").map(p => p.split("=")[0].trim()).filter(p => /^[A-Za-z_]\w*$/.test(p)));
+        for (let k = 0; k < net; k++) {
+          braceDepth++;
+          scopeStack.push(k === 0 ? params : new Set());
+          blockKindStack.push(k === 0 ? "fn" : "block");
+        }
+      }
       continue;
     }
 
@@ -3996,7 +4999,6 @@ function instrumentCppJsForDebug(jsSrc, lineShifts = []) {
     for (const lm of letMatches) {
       if (scopeStack.length) scopeStack[scopeStack.length - 1].add(lm[1]);
     }
-    // Также захватываем множественные деклараторы: let a = 1, b = 2;
     const multiLet = trimmed.match(/^let\s+([^;]+);/);
     if (multiLet && scopeStack.length) {
       for (const part of splitTopLevel(multiLet[1], ",")) {
@@ -4012,16 +5014,31 @@ function instrumentCppJsForDebug(jsSrc, lineShifts = []) {
       return `__dbgStep(${lnNum}, () => ({ ${entries} }));`;
     };
 
-    const isClassOrDeclOnly = /^(?:class\s+|constructor\s*\(|else\b|\}|\{)/.test(trimmed);
-    const isReturn = /^return\b/.test(trimmed);
-    const isSimpleStmt = braceDepth > 0 && !isClassOrDeclOnly && trimmed.endsWith(";") && !/^(?:for|while|if|switch)\b/.test(trimmed);
+    const isClassOrDeclOnly = /^(?:class\s+|constructor\s*\(|else\b|\}|\{|case\b|default\s*:)/.test(trimmed);
+    const isJumpStmt = /^(?:return|break|continue)\b/.test(trimmed);
+    const isSimpleStmt = inExecutableBody && !inClassDirectBody && !isClassOrDeclOnly && trimmed.endsWith(";") && !/^(?:for|while|if|switch|do)\b/.test(trimmed);
 
-    if (isReturn && braceDepth > 0) {
-      out.push(makeTrace());
-      out.push(ln);
+    const prevNonEmpty = findPrevNonEmpty(i - 1);
+    const nextNonEmpty = findNextNonEmpty(i + 1);
+    const prevIsBracelessCtrl = /^(?:if\s*\(.*\)|else(?:\s+if\s*\(.*\))?|for\s*\(.*\)|while\s*\(.*\))\s*$/.test(prevNonEmpty);
+    const nextIsElseOrWhile = /^(?:else\b|while\b)/.test(nextNonEmpty);
+
+    if (isJumpStmt && inExecutableBody && !inClassDirectBody) {
+      if (prevIsBracelessCtrl) {
+        out.push(`{ ${makeTrace()} ${ln} }`);
+      } else {
+        out.push(makeTrace());
+        out.push(ln);
+      }
     } else if (isSimpleStmt) {
-      out.push(ln);
-      out.push(makeTrace());
+      if (prevIsBracelessCtrl) {
+        out.push(`{ ${ln} ${makeTrace()} }`);
+      } else if (nextIsElseOrWhile) {
+        out.push(ln);
+      } else {
+        out.push(ln);
+        out.push(makeTrace());
+      }
     } else {
       out.push(ln);
     }
@@ -4029,11 +5046,16 @@ function instrumentCppJsForDebug(jsSrc, lineShifts = []) {
     const opens = (trimmed.match(/\{/g) || []).length;
     const closes = (trimmed.match(/\}/g) || []).length;
     if (opens > closes) {
-      for (let k = 0; k < opens - closes; k++) { braceDepth++; scopeStack.push(new Set()); }
+      for (let k = 0; k < opens - closes; k++) {
+        braceDepth++;
+        scopeStack.push(new Set());
+        blockKindStack.push("block");
+      }
     } else if (closes > opens) {
       for (let k = 0; k < closes - opens; k++) {
         braceDepth = Math.max(0, braceDepth - 1);
         if (scopeStack.length > 1) scopeStack.pop();
+        if (blockKindStack.length > 1) blockKindStack.pop();
       }
     }
   }
@@ -4055,6 +5077,17 @@ function buildTranspiledJs(cppCode, opts = false) {
   const { cleanCode, literals } = stripCommentsAndExtractLiterals(cppCode);
   if (!/\bmain\s*\(/.test(cleanCode)) throw new Error("Ошибка компоновки: не найдена точка входа int main().");
 
+  const skipSemanticCheck = typeof opts === "object" && Boolean(opts && opts.skipSemanticCheck);
+  if (!skipSemanticCheck) {
+    const semRes = analyzeCppSemantics(cppCode);
+    const semErrs = semRes.issues.filter(x => x.severity === "error");
+    if (semErrs.length) {
+      const err = new Error(semErrs.map(e => e.message).join("\n"));
+      err.lineNum = semErrs[0].line;
+      throw err;
+    }
+  }
+
   const useAsyncInput = interactiveInput && /\b(?:cin\s*>>|getline\s*\(\s*cin|scanf\s*\()/.test(cleanCode);
 
   let src = cleanCode
@@ -4070,6 +5103,8 @@ function buildTranspiledJs(cppCode, opts = false) {
   const classNames = extracted.classNames;
   const classLineShifts = extracted.lineShifts || [];
 
+  src = stripForwardDeclarations(src, classNames);
+
   src = src.replace(/->/g, ".");
   src = src.replace(/\bdelete\s*(?:\[\s*\])?\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*;/g, "$1 = null;");
   src = src.replace(/\bsizeof\s*\(\s*(?:struct\s+|class\s+)?([A-Za-z_]\w*)\s*\*?\s*\)/g, (_, t) => classNames.has(t) ? `__sizeof(${t})` : `4`);
@@ -4082,11 +5117,11 @@ function buildTranspiledJs(cppCode, opts = false) {
   );
   src = src.replace(/\bvector\s*<\s*([^>]+)>\s+([A-Za-z_]\w*)\s*\(\s*([^,)]+)\s*,\s*([^)]+)\s*\)/g, "let $2 = __trackAlloc(new Array($3).fill($4))");
   src = src.replace(/\bvector\s*<\s*([^>]+)>\s+([A-Za-z_]\w*)\s*\(\s*([^)]+)\s*\)/g, (_, elemType, name, sz) => `let ${name} = __trackAlloc(new Array(${sz}).fill(${getDefaultValueForCppType(elemType, classNames)}))`);
-  src = src.replace(/\bvector\s*<\s*[^>]+>\s+([A-Za-z_]\w*)\s*(?:=\s*\{([^}]*)\}|\{([^}]*)\})/g, (_, name, a, b) => `let ${name} = __trackAlloc([${a !== undefined ? a : b}])`);
-  src = src.replace(/\bvector\s*<\s*[^>]+>\s+([A-Za-z_]\w*)/g, "let $1 = __trackAlloc([])");
+  src = src.replace(/\bvector\s*<\s*(?:[^<>]|<[^<>]*>)*>\s+([A-Za-z_]\w*)\s*(?:=\s*\{([^}]*)\}|\{([^}]*)\})/g, (_, name, a, b) => `let ${name} = __trackAlloc([${a !== undefined ? a : b}])`);
+  src = src.replace(/\bvector\s*<\s*(?:[^<>]|<[^<>]*>)*>\s+([A-Za-z_]\w*)(?=\s*[;,=)])/g, "let $1 = __trackAlloc([])");
 
-  src = src.replace(/\b(?:unordered_)?map\s*<\s*[^>]+>\s+([A-Za-z_]\w*)(?:\s*=\s*\{([^}]*)\})?/g, (_, name, init) => `let ${name} = new __CppMap(${init ? "[" + init.replace(/\{/g, "[").replace(/\}/g, "]") + "]" : ""})`);
-  src = src.replace(/\b(?:unordered_)?set\s*<\s*[^>]+>\s+([A-Za-z_]\w*)(?:\s*=\s*\{([^}]*)\})?/g, (_, name, init) => `let ${name} = new __CppSet(${init ? "[" + init + "]" : ""})`);
+  src = src.replace(/\b(?:unordered_)?map\s*<\s*(?:[^<>]|<[^<>]*>)*>\s+([A-Za-z_]\w*)(?:\s*=\s*\{([^}]*)\})?/g, (_, name, init) => `let ${name} = __createCppMap(${init ? "[" + init.replace(/\{/g, "[").replace(/\}/g, "]") + "]" : ""})`);
+  src = src.replace(/\b(?:unordered_)?set\s*<\s*(?:[^<>]|<[^<>]*>)*>\s+([A-Za-z_]\w*)(?:\s*=\s*\{([^}]*)\})?/g, (_, name, init) => `let ${name} = new __CppSet(${init ? "[" + init + "]" : ""})`);
   src = src.replace(/\bstack\s*<\s*[^>]+>\s+([A-Za-z_]\w*)/g, "let $1 = new __CppStack()");
   src = src.replace(/\bqueue\s*<\s*[^>]+>\s+([A-Za-z_]\w*)/g, "let $1 = new __CppQueue()");
   src = src.replace(/\bdeque\s*<\s*[^>]+>\s+([A-Za-z_]\w*)/g, "let $1 = new __CppDeque()");
@@ -4103,6 +5138,7 @@ function buildTranspiledJs(cppCode, opts = false) {
   });
 
   const forTypesGroup = ["auto", "int", "double", "long\\s+long", "long", "short", "float", "string", "char", "bool", "size_t", ...Array.from(classNames)].join("|");
+  src = src.replace(/\bfor\s*\(\s*(?:const\s+)?auto\s*&?\s*\[([^\]]+)\]\s*:\s*([^)]+)\)/g, "for (let [$1] of $2)");
   src = src.replace(new RegExp(`\\bfor\\s*\\(\\s*(?:const\\s+)?(?:struct\\s+|class\\s+)?(?:${forTypesGroup})\\s*[&*]?\\s*([A-Za-z_]\\w*)\\s*:\\s*([^)]+)\\)`, "g"), "for (let $1 of $2)");
   src = src.replace(new RegExp(`\\bfor\\s*\\(\\s*(?:unsigned\\s+|signed\\s+|struct\\s+|class\\s+)*(?:${forTypesGroup})(?:\\s*[\\*&]+\\s*|\\s+)([^;]+);`, "g"), "for (let $1;");
 
@@ -4119,7 +5155,7 @@ function buildTranspiledJs(cppCode, opts = false) {
 
   src = transformScalarDeclarations(src, classNames);
 
-  src = src.replace(/\b([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*=\s*(?!=)([^;]+);/g, (_, objName, idxExpr, valExpr) => `${objName} = __setIdx(${objName}, ${idxExpr}, ${valExpr});`);
+  src = src.replace(/(?<![\]\w.])([A-Za-z_]\w*)\s*\[\s*([^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*)\s*\]\s*=\s*(?!=)([^;]+);/g, (_, objName, idxExpr, valExpr) => `${objName} = __setIdx(${objName}, ${idxExpr}, ${valExpr});`);
 
   const aw = useAsyncInput ? "await " : "";
   src = src.replace(/\bscanf\s*\(\s*([^,)]+)\s*,([^)]+)\)/g, (_, fmt, argsPart) => {
@@ -4129,12 +5165,12 @@ function buildTranspiledJs(cppCode, opts = false) {
 
   src = src.replace(/([(\[,=?:!]\s*)&([A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[\s*[^\]]+\s*\])*)/g, "$1$2");
 
-  src = src.replace(/\bcin\s*>>\s*([^;)]+)/g, (_, varsChain) => {
-    const vList = splitTopLevel(varsChain, ">>").filter(Boolean);
-    return `((__cinOk = true), ${vList.map(v => `(${v} = ${aw}__cinRead(${v}, ${JSON.stringify(v)}), __cinOk)`).join(" && ")})`;
-  });
+  src = src.replace(/\bcin\.ignore\s*\([^)]*\)/g, "__cinIgnore()");
+  src = replaceCinChains(src, aw);
 
-  src = src.replace(/\bgetline\s*\(\s*cin\s*,\s*([A-Za-z_]\w*)\s*\)/g, `((__cinOk = true), ($1 = ${aw}__nextLine(${JSON.stringify("$1")})), __cinOk)`);
+  src = src.replace(/\bgetline\s*\(\s*cin\s*,\s*([A-Za-z_]\w*)\s*\)/g, (_, vName) =>
+    `((__cinOk = true), (${vName} = ${aw}__nextLine(${JSON.stringify(vName)})), __cinOk)`
+  );
 
   src = src.replace(/([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\.clear\s*\(\s*\)/g, "__clearCol($1)");
 
@@ -4147,7 +5183,7 @@ function buildTranspiledJs(cppCode, opts = false) {
   src = src.replace(/\.pop_back\s*\(\s*\)/g, ".pop()");
   src = src.replace(/\.substr\s*\(\s*([^,)]+)\s*,\s*([^)]+)\s*\)/g, ".slice($1, ($1) + ($2))");
   src = src.replace(/\.substr\s*\(\s*([^)]+)\s*\)/g, ".slice($1)");
-  src = src.replace(/\.find\s*\(/g, ".indexOf(");
+  src = src.replace(/([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\.find\s*\(([^)]+)\)/g, "__cppFind($1, $2)");
 
   src = src.replace(/\bsort\s*\(\s*([A-Za-z_]\w*)\.begin\s*\(\s*\)\s*,\s*\1\.end\s*\(\s*\)\s*,\s*([^)]+)\)/g, "$1.sort((__a, __b) => (($2)(__a, __b) ? -1 : 1))");
   src = src.replace(/\bsort\s*\(\s*([A-Za-z_]\w*)\.rbegin\s*\(\s*\)\s*,\s*\1\.rend\s*\(\s*\)\s*\)/g, "$1.sort((a, b) => (a > b ? -1 : a < b ? 1 : 0))");
@@ -4172,296 +5208,339 @@ function buildTranspiledJs(cppCode, opts = false) {
     : `${src}\ntry { main(); } catch (__e) { if (!__e || !__e.__isCppExit) throw __e; }\nreturn { out: __out, allocBytes: __allocBytes + __out.length * 2, frames: __dbgFrames };`;
 
   return `
-    let __stdinBuf = String(__stdinRaw || "");
-    let __cursor = 0;
-    let __eofReached = false;
-    const __interactive = ${useAsyncInput ? "true" : "false"};
-    let __cinOk = true, __out = "", __precision = null, __fixed = false, __width = 0, __boolalpha = false, __allocBytes = 0;
-    const __dbgFrames = [];
+  let __stdinBuf = String(__stdinRaw || "");
+  let __cursor = 0;
+  let __afterTokenRead = false;
+  let __eofReached = false;
+  const __interactive = ${useAsyncInput ? "true" : "false"};
+  let __cinOk = true, __out = "", __precision = null, __fixed = false, __width = 0, __boolalpha = false, __allocBytes = 0;
+  const __dbgFrames = [];
 
-    function __cppTypeName(v) {
-      if (v === null || v === undefined) return "nullptr_t";
-      if (typeof v === "boolean") return "bool";
-      if (typeof v === "number") return Number.isInteger(v) ? "int" : "double";
-      if (typeof v === "string") return "std::string";
-      if (Array.isArray(v)) return "std::vector";
-      if (v instanceof Map) return "std::map";
-      if (v instanceof Set) return "std::set";
-      if (typeof v === "object") return (v.constructor && v.constructor.name && v.constructor.name !== "Object") ? v.constructor.name : "struct";
-      return typeof v;
+  function __cppTypeName(v) {
+    if (v === null || v === undefined) return "nullptr_t";
+    if (typeof v === "boolean") return "bool";
+    if (typeof v === "number") return Number.isInteger(v) ? "int" : "double";
+    if (typeof v === "string") return "std::string";
+    if (Array.isArray(v)) return "std::vector";
+    if (v instanceof Map || (v && v.__isCppMap)) return "std::map";
+    if (v instanceof Set) return "std::set";
+    if (typeof v === "object") return (v.constructor && v.constructor.name && v.constructor.name !== "Object") ? v.constructor.name : "struct";
+    return typeof v;
+  }
+
+  function __cppRepr(v) {
+    if (v === null) return "nullptr";
+    if (typeof v === "string") return '"' + v + '"';
+    if (Array.isArray(v)) return "{" + v.map(__cppRepr).join(", ") + "}";
+    if (v instanceof Map || (v && v.__isCppMap)) return "{" + Array.from(v.entries()).map(([k, val]) => __cppRepr(k) + ": " + __cppRepr(val)).join(", ") + "}";
+    if (v instanceof Set) return "{" + Array.from(v).map(__cppRepr).join(", ") + "}";
+    if (typeof v === "object") return JSON.stringify(v);
+    return String(v);
+  }
+
+  const __bpSet = new Set(${JSON.stringify(Array.from(breakpoints))});
+  function __dbgStep(line, getter) {
+    const isBp = __bpSet.has(line);
+    if (__dbgFrames.length >= 3000 && (!isBp || __dbgFrames.length >= 6000)) return;
+    let snap = {};
+    try { snap = getter() || {}; } catch (_) {}
+    const locals = [];
+    for (const [k, v] of Object.entries(snap)) {
+      if (v === undefined) continue;
+      let valS = __cppRepr(v);
+      if (valS.length > 120) valS = valS.slice(0, 117) + "...";
+      locals.push({ name: k, type: __cppTypeName(v), value: valS });
     }
+    __dbgFrames.push({ line, locals });
+  }
 
-    function __cppRepr(v) {
-      if (v === null) return "nullptr";
-      if (typeof v === "string") return '"' + v + '"';
-      if (Array.isArray(v)) return "{" + v.map(__cppRepr).join(", ") + "}";
-      if (v instanceof Map) return "{" + Array.from(v.entries()).map(([k, val]) => __cppRepr(k) + ": " + __cppRepr(val)).join(", ") + "}";
-      if (v instanceof Set) return "{" + Array.from(v).map(__cppRepr).join(", ") + "}";
-      if (typeof v === "object") return JSON.stringify(v);
-      return String(v);
-    }
+  function __trackAlloc(v) {
+    if (Array.isArray(v)) __allocBytes += v.length * 8 + 32;
+    else if (typeof v === "string") __allocBytes += v.length * 2 + 16;
+    else __allocBytes += 32;
+    return v;
+  }
 
-    function __dbgStep(line, getter) {
-      if (__dbgFrames.length >= 500) return;
-      let snap = {};
-      try { snap = getter() || {}; } catch (_) {}
-      const locals = [];
-      for (const [k, v] of Object.entries(snap)) {
-        if (v === undefined) continue;
-        let valS = __cppRepr(v);
-        if (valS.length > 120) valS = valS.slice(0, 117) + "...";
-        locals.push({ name: k, type: __cppTypeName(v), value: valS });
-      }
-      __dbgFrames.push({ line, locals });
-    }
+  function __clearCol(c) {
+    if (!c) return;
+    if (typeof c.clear === "function") c.clear();
+    else if (Array.isArray(c)) c.length = 0;
+  }
+  function __cppFind(col, key) {
+    if (typeof col === "string") return col.indexOf(String(key));
+    if (col instanceof Map || (col && col.__isCppMap) || col instanceof Set) return col.has(key) ? key : "__CPP_END__";
+    if (Array.isArray(col)) { const idx = col.indexOf(key); return idx === -1 ? "__CPP_END__" : idx; }
+    return -1;
+  }
 
-    function __trackAlloc(v) {
-      if (Array.isArray(v)) __allocBytes += v.length * 8 + 32;
-      else if (typeof v === "string") __allocBytes += v.length * 2 + 16;
-      else __allocBytes += 32;
-      return v;
-    }
+  function __intDiv(val) { return typeof val === "number" ? Math.trunc(val) : val; }
 
-    function __clearCol(c) {
-      if (!c) return;
-      if (typeof c.clear === "function") c.clear();
-      else if (Array.isArray(c)) c.length = 0;
-    }
+  function __cppChar(ch) {
+    const s = new String(ch);
+    s.__isCppChar = true;
+    s.valueOf = () => ch.charCodeAt(0) || 0;
+    s.toString = () => ch;
+    return s;
+  }
 
-    function __intDiv(val) { return typeof val === "number" ? Math.trunc(val) : val; }
+  class __CppMap extends Map {
+    constructor(entries) { super(entries); this.__isCppMap = true; __allocBytes += 64; }
+    get length() { return this.size; }
+    insert(kv) { this.set(kv.first ?? kv[0], kv.second ?? kv[1]); __allocBytes += 24; }
+    count(k) { return this.has(k) ? 1 : 0; }
+    end() { return "__CPP_END__"; }
+  }
 
-    function __cppChar(ch) {
-      const s = new String(ch);
-      s.__isCppChar = true;
-      s.valueOf = () => ch.charCodeAt(0) || 0;
-      s.toString = () => ch;
-      return s;
-    }
-
-    class __CppMap extends Map {
-      constructor(entries) { super(entries); __allocBytes += 64; }
-      get length() { return this.size; }
-      insert(kv) { this.set(kv.first ?? kv[0], kv.second ?? kv[1]); __allocBytes += 24; }
-      count(k) { return this.has(k) ? 1 : 0; }
-    }
-
-    class __CppSet extends Set {
-      constructor(vals) { super(vals); __allocBytes += 48; }
-      get length() { return this.size; }
-      insert(v) { this.add(v); __allocBytes += 16; }
-      count(v) { return this.has(v) ? 1 : 0; }
-    }
-
-    class __CppStack {
-      constructor() { this._a = []; __allocBytes += 32; }
-      get length() { return this._a.length; }
-      push(v) { this._a.push(v); __allocBytes += 8; }
-      pop() { return this._a.pop(); }
-      top() { return this._a[this._a.length - 1]; }
-    }
-
-    class __CppQueue {
-      constructor() { this._a = []; __allocBytes += 32; }
-      get length() { return this._a.length; }
-      push(v) { this._a.push(v); __allocBytes += 8; }
-      pop() { return this._a.shift(); }
-      front() { return this._a[0]; }
-      back() { return this._a[this._a.length - 1]; }
-    }
-
-    class __CppDeque {
-      constructor() { this._a = []; __allocBytes += 32; }
-      get length() { return this._a.length; }
-      push_back(v) { this._a.push(v); __allocBytes += 8; }
-      push_front(v) { this._a.unshift(v); __allocBytes += 8; }
-      pop_back() { return this._a.pop(); }
-      pop_front() { return this._a.shift(); }
-      front() { return this._a[0]; }
-      back() { return this._a[this._a.length - 1]; }
-    }
-
-    const NULL = null, nullptr = null, EXIT_SUCCESS = 0, EXIT_FAILURE = 1;
-    const endl = "\\n", flush = "";
-    const fixed = { __tag: "fixed", val: true }, defaultfloat = { __tag: "fixed", val: false };
-    const boolalpha = { __tag: "boolalpha", val: true }, noboolalpha = { __tag: "boolalpha", val: false };
-    const setprecision = (n) => ({ __tag: "prec", n: Number(n) });
-    const setw = (n) => ({ __tag: "width", n: Number(n) });
-
-    function __sizeof(ctor) { return { __ctor: ctor, __size: 1 }; }
-    function malloc(arg) {
-      __allocBytes += 64;
-      if (arg && typeof arg === "object" && typeof arg.__ctor === "function") return new arg.__ctor();
-      const n = Number(arg) || 0;
-      return n > 0 ? new Array(n).fill(0) : {};
-    }
-    function calloc(count, sizeArg) {
-      __allocBytes += (Number(count) || 1) * 32;
-      if (sizeArg && typeof sizeArg === "object" && typeof sizeArg.__ctor === "function") {
-        const c = Number(count) || 1;
-        return c === 1 ? new sizeArg.__ctor() : Array.from({ length: c }, () => new sizeArg.__ctor());
-      }
-      return new Array(Number(count) || 0).fill(0);
-    }
-    function realloc(ptr) { return ptr; }
-    function free() { return; }
-    function exit(code = 0) { const err = new Error("__CPP_EXIT__"); err.__isCppExit = true; err.__exitCode = code; throw err; }
-
-    function __readTokenSync() {
-      while (__cursor < __stdinBuf.length && /\\s/.test(__stdinBuf[__cursor])) __cursor++;
-      if (__cursor >= __stdinBuf.length) return null;
-      const start = __cursor;
-      while (__cursor < __stdinBuf.length && !/\\s/.test(__stdinBuf[__cursor])) __cursor++;
-      return __stdinBuf.slice(start, __cursor);
-    }
-
-    function __parseCinVal(raw, curVal) {
-      if (raw === null) { __cinOk = false; return curVal; }
-      if (typeof curVal === "number") {
-        const num = Number(raw);
-        if (Number.isNaN(num)) { __cinOk = false; return curVal; }
-        return num;
-      }
-      if (typeof curVal === "boolean") {
-        if (raw === "1" || raw.toLowerCase() === "true") return true;
-        if (raw === "0" || raw.toLowerCase() === "false") return false;
-        __cinOk = false; return curVal;
-      }
-      __allocBytes += raw.length * 2;
-      return raw;
-    }
-
-    ${useAsyncInput ? `
-    async function __cinRead(curVal, label = "") {
-      let raw = __readTokenSync();
-      while (raw === null && __interactive && !__eofReached && typeof __asyncPrompt === "function") {
-        const ans = await __asyncPrompt(label ? ("cin >> " + label + ":") : "cin >>:", __out);
-        if (ans === null || ans === undefined) { __eofReached = true; break; }
-        __stdinBuf += ( __stdinBuf.length && !__stdinBuf.endsWith("\\n") ? "\\n" : "" ) + String(ans) + "\\n";
-        raw = __readTokenSync();
-      }
-      return __parseCinVal(raw, curVal);
-    }
-
-    async function __nextLine(label = "") {
-      if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\r") __cursor++;
-      if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\n") __cursor++;
-      if (__cursor >= __stdinBuf.length && __interactive && !__eofReached && typeof __asyncPrompt === "function") {
-        const ans = await __asyncPrompt("getline(cin):", __out);
-        if (ans === null || ans === undefined) { __eofReached = true; __cinOk = false; return ""; }
-        __allocBytes += String(ans).length * 2;
-        return String(ans);
-      }
-      if (__cursor >= __stdinBuf.length) { __cinOk = false; return ""; }
-      const nl = __stdinBuf.indexOf("\\n", __cursor);
-      let line = "";
-      if (nl === -1) { line = __stdinBuf.slice(__cursor); __cursor = __stdinBuf.length; }
-      else { line = __stdinBuf.slice(__cursor, nl).replace(/\\r$/, ""); __cursor = nl + 1; }
-      __allocBytes += line.length * 2;
-      return line;
-    }
-    ` : `
-    function __cinRead(curVal) { return __parseCinVal(__readTokenSync(), curVal); }
-    function __nextLine() {
-      if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\r") __cursor++;
-      if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\n") __cursor++;
-      if (__cursor >= __stdinBuf.length) { __cinOk = false; return ""; }
-      const nl = __stdinBuf.indexOf("\\n", __cursor);
-      let line = "";
-      if (nl === -1) { line = __stdinBuf.slice(__cursor); __cursor = __stdinBuf.length; }
-      else { line = __stdinBuf.slice(__cursor, nl).replace(/\\r$/, ""); __cursor = nl + 1; }
-      __allocBytes += line.length * 2;
-      return line;
-    }
-    `}
-
-    function __setIdx(target, idx, val) {
-      if (typeof target === "string") {
-        const i = Number(idx);
-        if (i < 0 || i >= target.length) return target;
-        const ch = typeof val === "number" ? String.fromCharCode(val) : String(val).charAt(0);
-        return target.slice(0, i) + ch + target.slice(i + 1);
-      }
-      if (target instanceof Map) { target.set(idx, val); return target; }
-      if (target && typeof target === "object") target[idx] = val;
-      return target;
-    }
-
-    function __cout(items) {
-      for (const item of items) {
-        if (item && item.__tag === "fixed") { __fixed = item.val; continue; }
-        if (item && item.__tag === "boolalpha") { __boolalpha = item.val; continue; }
-        if (item && item.__tag === "prec") { __precision = item.n; continue; }
-        if (item && item.__tag === "width") { __width = item.n; continue; }
-        let s = "";
-        if (typeof item === "boolean") s = __boolalpha ? (item ? "true" : "false") : (item ? "1" : "0");
-        else if (typeof item === "number") {
-          if (__fixed && __precision !== null) s = item.toFixed(__precision);
-          else if (!__fixed && __precision !== null && !Number.isInteger(item)) s = Number(item.toPrecision(__precision)).toString();
-          else s = String(item);
-        } else if (item === undefined || item === null) s = "";
-        else s = String(item);
-        if (__width > 0 && s.length < __width) s = s.padStart(__width, " ");
-        __width = 0;
-        __out += s;
-      }
-    }
-
-    function __reverseVal(v) {
-      if (typeof v === "string") return v.split("").reverse().join("");
-      if (Array.isArray(v)) return [...v].reverse();
-      return v;
-    }
-
-    const M_PI = Math.PI, M_E = Math.E, INT_MAX = 2147483647, INT_MIN = -2147483648;
-    const sqrt = Math.sqrt, cbrt = Math.cbrt, pow = Math.pow, abs = Math.abs, fabs = Math.abs;
-    const sin = Math.sin, cos = Math.cos, tan = Math.tan, asin = Math.asin, acos = Math.acos, atan = Math.atan, atan2 = Math.atan2;
-    const sinh = Math.sinh, cosh = Math.cosh, tanh = Math.tanh;
-    const hypot = Math.hypot, log = Math.log, log2 = Math.log2, log10 = Math.log10, exp = Math.exp;
-    const floor = Math.floor, ceil = Math.ceil, round = Math.round, trunc = Math.trunc;
-    const fmod = (a, b) => a % b, min = Math.min, max = Math.max;
-    const gcd = (a, b) => { a = Math.abs(Math.trunc(a)); b = Math.abs(Math.trunc(b)); while (b) { [a, b] = [b, a % b]; } return a; };
-    const lcm = (a, b) => (a === 0 || b === 0) ? 0 : Math.abs(Math.trunc((a * b) / gcd(a, b)));
-    const stoi = (s) => parseInt(s, 10), stoll = (s) => parseInt(s, 10), stod = (s) => parseFloat(s), stof = (s) => parseFloat(s);
-    const atoi = (s) => parseInt(s, 10), atof = (s) => parseFloat(s), atol = (s) => parseInt(s, 10);
-    const to_string = (v) => String(v), strlen = (s) => String(s ?? "").length;
-    const strcmp = (a, b) => (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0);
-    const isdigit = (c) => /^[0-9]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
-    const isalpha = (c) => /^[A-Za-zА-Яа-яЁё]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
-    const isalnum = (c) => /^[A-Za-zА-Яа-яЁё0-9]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
-    const isspace = (c) => /^\\s$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
-    const isupper = (c) => /^[A-ZА-ЯЁ]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
-    const islower = (c) => /^[a-zа-яё]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
-    const toupper = (c) => (typeof c === "number" ? String.fromCharCode(c) : String(c)).toUpperCase();
-    const tolower = (c) => (typeof c === "number" ? String.fromCharCode(c) : String(c)).toLowerCase();
-    const printf = (fmt, ...args) => {
-      if (typeof fmt !== "string") return 0;
-      let idx = 0;
-      const formatted = fmt.replace(/%(-?\\d+)?(?:\\.(\\d+))?(lld|ld|zu|[diufFeEgGxXosc%])/g, (m, width, prec, spec) => {
-        if (spec === "%") return "%";
-        const val = args[idx++];
-        let res = "";
-        if (["d", "i", "u", "ld", "lld", "zu"].includes(spec)) res = String(Math.trunc(Number(val) || 0));
-        else if (spec === "f" || spec === "F") res = Number(val || 0).toFixed(prec !== undefined ? Number(prec) : 6);
-        else if (spec === "e" || spec === "E") res = Number(val || 0).toExponential(prec !== undefined ? Number(prec) : 6);
-        else if (spec === "g" || spec === "G") res = String(Number(val || 0));
-        else if (spec === "x" || spec === "X") { const hex = (Math.trunc(Number(val) || 0) >>> 0).toString(16); res = spec === "X" ? hex.toUpperCase() : hex; }
-        else if (spec === "o") res = (Math.trunc(Number(val) || 0) >>> 0).toString(8);
-        else if (spec === "c") res = typeof val === "number" ? String.fromCharCode(val) : String(val ?? "").charAt(0);
-        else res = String(val ?? "");
-        if (width) {
-          const w = parseInt(width, 10);
-          if (w > 0 && res.length < w) res = res.padStart(w, " ");
-          else if (w < 0 && res.length < -w) res = res.padEnd(-w, " ");
+  function __createCppMap(entries) {
+    const m = new __CppMap(entries);
+    const reserved = new Set(["size", "length", "get", "set", "has", "delete", "clear", "keys", "values", "entries", "forEach", "insert", "count", "end", "__isCppMap", "constructor"]);
+    return new Proxy(m, {
+      get(target, prop) {
+        if (typeof prop === "symbol" || reserved.has(prop)) {
+          const val = target[prop];
+          return typeof val === "function" ? val.bind(target) : val;
         }
-        return res;
-      });
-      __out += formatted;
-      return formatted.length;
-    };
-    const puts = (s) => { __out += String(s) + "\\n"; };
-    const putchar = (c) => { __out += typeof c === "number" ? String.fromCharCode(c) : String(c).charAt(0); };
+        return target.has(prop) ? target.get(prop) : 0;
+      },
+      set(target, prop, value) {
+        target.set(prop, value);
+        __allocBytes += 24;
+        return true;
+      }
+    });
+  }
 
-    ${execBlock}
+  class __CppSet extends Set {
+    constructor(vals) { super(vals); __allocBytes += 48; }
+    get length() { return this.size; }
+    insert(v) { this.add(v); __allocBytes += 16; }
+    count(v) { return this.has(v) ? 1 : 0; }
+    end() { return "__CPP_END__"; }
+  }
+
+  class __CppStack {
+    constructor() { this._a = []; __allocBytes += 32; }
+    get length() { return this._a.length; }
+    push(v) { this._a.push(v); __allocBytes += 8; }
+    pop() { return this._a.pop(); }
+    top() { return this._a[this._a.length - 1]; }
+  }
+
+  class __CppQueue {
+    constructor() { this._a = []; __allocBytes += 32; }
+    get length() { return this._a.length; }
+    push(v) { this._a.push(v); __allocBytes += 8; }
+    pop() { return this._a.shift(); }
+    front() { return this._a[0]; }
+    back() { return this._a[this._a.length - 1]; }
+  }
+
+  class __CppDeque {
+    constructor() { this._a = []; __allocBytes += 32; }
+    get length() { return this._a.length; }
+    push_back(v) { this._a.push(v); __allocBytes += 8; }
+    push_front(v) { this._a.unshift(v); __allocBytes += 8; }
+    pop_back() { return this._a.pop(); }
+    pop_front() { return this._a.shift(); }
+    front() { return this._a[0]; }
+    back() { return this._a[this._a.length - 1]; }
+  }
+
+  const NULL = null, nullptr = null, EXIT_SUCCESS = 0, EXIT_FAILURE = 1;
+  const endl = "\\n", flush = "";
+  const fixed = { __tag: "fixed", val: true }, defaultfloat = { __tag: "fixed", val: false };
+  const boolalpha = { __tag: "boolalpha", val: true }, noboolalpha = { __tag: "boolalpha", val: false };
+  const setprecision = (n) => ({ __tag: "prec", n: Number(n) });
+  const setw = (n) => ({ __tag: "width", n: Number(n) });
+
+  function __sizeof(ctor) { return { __ctor: ctor, __size: 1 }; }
+  function malloc(arg) {
+    __allocBytes += 64;
+    if (arg && typeof arg === "object" && typeof arg.__ctor === "function") return new arg.__ctor();
+    const n = Number(arg) || 0;
+    return n > 0 ? new Array(n).fill(0) : {};
+  }
+  function calloc(count, sizeArg) {
+    __allocBytes += (Number(count) || 1) * 32;
+    if (sizeArg && typeof sizeArg === "object" && typeof sizeArg.__ctor === "function") {
+      const c = Number(count) || 1;
+      return c === 1 ? new sizeArg.__ctor() : Array.from({ length: c }, () => new sizeArg.__ctor());
+    }
+    return new Array(Number(count) || 0).fill(0);
+  }
+  function realloc(ptr) { return ptr; }
+  function free() { return; }
+  function exit(code = 0) { const err = new Error("__CPP_EXIT__"); err.__isCppExit = true; err.__exitCode = code; throw err; }
+
+  function __cinIgnore() {
+    __afterTokenRead = false;
+    if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\r") __cursor++;
+    if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\n") __cursor++;
+  }
+
+  function __readTokenSync() {
+    while (__cursor < __stdinBuf.length && /\\s/.test(__stdinBuf[__cursor])) __cursor++;
+    if (__cursor >= __stdinBuf.length) return null;
+    const start = __cursor;
+    while (__cursor < __stdinBuf.length && !/\\s/.test(__stdinBuf[__cursor])) __cursor++;
+    __afterTokenRead = true;
+    return __stdinBuf.slice(start, __cursor);
+  }
+
+  function __parseCinVal(raw, curVal) {
+    if (raw === null) { __cinOk = false; return curVal; }
+    if (typeof curVal === "number") {
+      const num = Number(raw);
+      if (Number.isNaN(num)) { __cinOk = false; return curVal; }
+      return num;
+    }
+    if (typeof curVal === "boolean") {
+      if (raw === "1" || raw.toLowerCase() === "true") return true;
+      if (raw === "0" || raw.toLowerCase() === "false") return false;
+      __cinOk = false; return curVal;
+    }
+    __allocBytes += raw.length * 2;
+    return raw;
+  }
+
+  ${useAsyncInput ? `
+  async function __cinRead(curVal, label = "") {
+    let raw = __readTokenSync();
+    while (raw === null && __interactive && !__eofReached && typeof __asyncPrompt === "function") {
+      const ans = await __asyncPrompt(label ? ("cin >> " + label + ":") : "cin >>:", __out);
+      if (ans === null || ans === undefined) { __eofReached = true; break; }
+      __stdinBuf += ( __stdinBuf.length && !__stdinBuf.endsWith("\\n") ? "\\n" : "" ) + String(ans) + "\\n";
+      raw = __readTokenSync();
+    }
+    return __parseCinVal(raw, curVal);
+  }
+
+  async function __nextLine(label = "") {
+    if (__afterTokenRead) {
+      __afterTokenRead = false;
+      if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\r") __cursor++;
+      if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\n") __cursor++;
+    }
+    if (__cursor >= __stdinBuf.length && __interactive && !__eofReached && typeof __asyncPrompt === "function") {
+      const ans = await __asyncPrompt(label ? ("getline(" + label + "):") : "getline(cin):", __out);
+      if (ans === null || ans === undefined) { __eofReached = true; __cinOk = false; return ""; }
+      __allocBytes += String(ans).length * 2;
+      return String(ans);
+    }
+    if (__cursor >= __stdinBuf.length) { __cinOk = false; return ""; }
+    const nl = __stdinBuf.indexOf("\\n", __cursor);
+    let line = "";
+    if (nl === -1) { line = __stdinBuf.slice(__cursor); __cursor = __stdinBuf.length; }
+    else { line = __stdinBuf.slice(__cursor, nl).replace(/\\r$/, ""); __cursor = nl + 1; }
+    __allocBytes += line.length * 2;
+    return line;
+  }
+  ` : `
+  function __cinRead(curVal) { return __parseCinVal(__readTokenSync(), curVal); }
+  function __nextLine() {
+    if (__afterTokenRead) {
+      __afterTokenRead = false;
+      if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\r") __cursor++;
+      if (__cursor < __stdinBuf.length && __stdinBuf[__cursor] === "\\n") __cursor++;
+    }
+    if (__cursor >= __stdinBuf.length) { __cinOk = false; return ""; }
+    const nl = __stdinBuf.indexOf("\\n", __cursor);
+    let line = "";
+    if (nl === -1) { line = __stdinBuf.slice(__cursor); __cursor = __stdinBuf.length; }
+    else { line = __stdinBuf.slice(__cursor, nl).replace(/\\r$/, ""); __cursor = nl + 1; }
+    __allocBytes += line.length * 2;
+    return line;
+  }
+  `}
+
+  function __setIdx(target, idx, val) {
+    if (typeof target === "string") {
+      const i = Number(idx);
+      if (i < 0 || i >= target.length) return target;
+      const ch = typeof val === "number" ? String.fromCharCode(val) : String(val).charAt(0);
+      return target.slice(0, i) + ch + target.slice(i + 1);
+    }
+    if (target instanceof Map || (target && target.__isCppMap)) { target.set(idx, val); return target; }
+    if (target && typeof target === "object") target[idx] = val;
+    return target;
+  }
+
+  function __cout(items) {
+    for (const item of items) {
+      if (item && item.__tag === "fixed") { __fixed = item.val; continue; }
+      if (item && item.__tag === "boolalpha") { __boolalpha = item.val; continue; }
+      if (item && item.__tag === "prec") { __precision = item.n; continue; }
+      if (item && item.__tag === "width") { __width = item.n; continue; }
+      let s = "";
+      if (typeof item === "boolean") s = __boolalpha ? (item ? "true" : "false") : (item ? "1" : "0");
+      else if (typeof item === "number") {
+        if (__fixed && __precision !== null) s = item.toFixed(__precision);
+        else if (!__fixed && __precision !== null && !Number.isInteger(item)) s = Number(item.toPrecision(__precision)).toString();
+        else s = String(item);
+      } else if (item === undefined || item === null) s = "";
+      else s = String(item);
+      if (__width > 0 && s.length < __width) s = s.padStart(__width, " ");
+      __width = 0;
+      __out += s;
+    }
+  }
+
+  function __reverseVal(v) {
+    if (typeof v === "string") return v.split("").reverse().join("");
+    if (Array.isArray(v)) return [...v].reverse();
+    return v;
+  }
+
+  const M_PI = Math.PI, M_E = Math.E, INT_MAX = 2147483647, INT_MIN = -2147483648;
+  const sqrt = Math.sqrt, cbrt = Math.cbrt, pow = Math.pow, abs = Math.abs, fabs = Math.abs;
+  const sin = Math.sin, cos = Math.cos, tan = Math.tan, asin = Math.asin, acos = Math.acos, atan = Math.atan, atan2 = Math.atan2;
+  const sinh = Math.sinh, cosh = Math.cosh, tanh = Math.tanh;
+  const hypot = Math.hypot, log = Math.log, log2 = Math.log2, log10 = Math.log10, exp = Math.exp;
+  const floor = Math.floor, ceil = Math.ceil, round = Math.round, trunc = Math.trunc;
+  const fmod = (a, b) => a % b, min = Math.min, max = Math.max;
+  const gcd = (a, b) => { a = Math.abs(Math.trunc(a)); b = Math.abs(Math.trunc(b)); while (b) { [a, b] = [b, a % b]; } return a; };
+  const lcm = (a, b) => (a === 0 || b === 0) ? 0 : Math.abs(Math.trunc((a * b) / gcd(a, b)));
+  const stoi = (s) => parseInt(s, 10), stoll = (s) => parseInt(s, 10), stod = (s) => parseFloat(s), stof = (s) => parseFloat(s);
+  const atoi = (s) => parseInt(s, 10), atof = (s) => parseFloat(s), atol = (s) => parseInt(s, 10);
+  const to_string = (v) => String(v), strlen = (s) => String(s ?? "").length;
+  const strcmp = (a, b) => (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0);
+  const isdigit = (c) => /^[0-9]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
+  const isalpha = (c) => /^[A-Za-zА-Яа-яЁё]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
+  const isalnum = (c) => /^[A-Za-zА-Яа-яЁё0-9]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
+  const isspace = (c) => /^\\s$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
+  const isupper = (c) => /^[A-ZА-ЯЁ]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
+  const islower = (c) => /^[a-zа-яё]$/.test(typeof c === "number" ? String.fromCharCode(c) : String(c));
+  const toupper = (c) => (typeof c === "number" ? String.fromCharCode(c) : String(c)).toUpperCase();
+  const tolower = (c) => (typeof c === "number" ? String.fromCharCode(c) : String(c)).toLowerCase();
+  const printf = (fmt, ...args) => {
+    if (typeof fmt !== "string") return 0;
+    let idx = 0;
+    const formatted = fmt.replace(/%(-?\\d+)?(?:\\.(\\d+))?(lld|ld|zu|[diufFeEgGxXosc%])/g, (m, width, prec, spec) => {
+      if (spec === "%") return "%";
+      const val = args[idx++];
+      let res = "";
+      if (["d", "i", "u", "ld", "lld", "zu"].includes(spec)) res = String(Math.trunc(Number(val) || 0));
+      else if (spec === "f" || spec === "F") res = Number(val || 0).toFixed(prec !== undefined ? Number(prec) : 6);
+      else if (spec === "e" || spec === "E") res = Number(val || 0).toExponential(prec !== undefined ? Number(prec) : 6);
+      else if (spec === "g" || spec === "G") res = String(Number(val || 0));
+      else if (spec === "x" || spec === "X") { const hex = (Math.trunc(Number(val) || 0) >>> 0).toString(16); res = spec === "X" ? hex.toUpperCase() : hex; }
+      else if (spec === "o") res = (Math.trunc(Number(val) || 0) >>> 0).toString(8);
+      else if (spec === "c") res = typeof val === "number" ? String.fromCharCode(val) : String(val ?? "").charAt(0);
+      else res = String(val ?? "");
+      if (width) {
+        const w = parseInt(width, 10);
+        if (w > 0 && res.length < w) res = res.padStart(w, " ");
+        else if (w < 0 && res.length < -w) res = res.padEnd(-w, " ");
+      }
+      return res;
+    });
+    __out += formatted;
+    return formatted.length;
+  };
+  const puts = (s) => { __out += String(s) + "\\n"; };
+  const putchar = (c) => { __out += typeof c === "number" ? String.fromCharCode(c) : String(c).charAt(0); };
+
+  ${execBlock}
   `;
 }
 
@@ -4573,8 +5652,6 @@ function runLocalCppWorker(cppCode, stdinText) {
       return;
     }
 
-    activeWorker = worker;
-    activeWorkerReject = finishReject;
     const clearWatchdog = () => { if (activeWorkerTimer) { clearTimeout(activeWorkerTimer); activeWorkerTimer = null; } };
     const armWatchdog = () => {
       clearWatchdog();
@@ -4586,11 +5663,16 @@ function runLocalCppWorker(cppCode, stdinText) {
     const cleanup = () => {
       clearWatchdog();
       if (activeWorker === worker) activeWorker = null;
+      if (activeWorkerCleanup === cleanup) activeWorkerCleanup = null;
       if (activeWorkerReject === finishReject) activeWorkerReject = null;
       worker.terminate();
-      URL.revokeObjectURL(workerUrl);
+      if (workerUrl) { URL.revokeObjectURL(workerUrl); workerUrl = null; }
       stopBtn.style.display = "none";
     };
+
+    activeWorker = worker;
+    activeWorkerCleanup = cleanup;
+    activeWorkerReject = finishReject;
 
     stopBtn.style.display = "inline-flex";
     armWatchdog();
@@ -4628,16 +5710,17 @@ function runLocalCppWorker(cppCode, stdinText) {
 stopBtn.addEventListener("click", () => {
   runAborted = true;
   if (pendingInteractiveResolver) cancelInteractiveInput();
-  if (activeWorker) {
+  const rej = activeWorkerReject;
+  if (activeWorkerCleanup) {
+    activeWorkerCleanup();
+  } else if (activeWorker) {
     if (activeWorkerTimer) { clearTimeout(activeWorkerTimer); activeWorkerTimer = null; }
     activeWorker.terminate();
     activeWorker = null;
   }
-  if (activeWorkerReject) {
+  if (rej) {
     const abortErr = new Error("__ABORTED__");
     abortErr.aborted = true;
-    const rej = activeWorkerReject;
-    activeWorkerReject = null;
     rej(abortErr);
   }
   stopBtn.style.display = "none";
@@ -4649,10 +5732,48 @@ stopBtn.addEventListener("click", () => {
   persistTabs();
 });
 
-// --- Запуск программы ---
+// --- Сборка вкладок (#include "...") и запуск программы ---
+function bundleProjectTabs(entryCode) {
+  persistTabs();
+  const activeTab = getActiveTab();
+  const activeKey = activeTab ? activeTab.name.trim().toLowerCase() : "";
+  const tabMap = new Map();
+  for (const t of tabs) tabMap.set(t.name.trim().toLowerCase(), t.code || "");
+  const includedOnce = new Set();
+  const includedFiles = new Set();
+  function resolveIncludes(src, depth = 0) {
+    if (depth > 16) return src;
+    return src.replace(/^\s*#include\s*"([^"]+)"\s*$/gm, (fullMatch, incName) => {
+      const key = incName.trim().toLowerCase();
+      if (!tabMap.has(key)) return fullMatch;
+      includedFiles.add(key);
+      const targetSrc = tabMap.get(key);
+      const hasPragmaOnce = /^\s*#\s*pragma\s+once\b/m.test(targetSrc);
+      if (hasPragmaOnce && includedOnce.has(key)) return `// [пропущен повторный #include "${incName}"]`;
+      if (hasPragmaOnce) includedOnce.add(key);
+      const cleaned = targetSrc.replace(/^\s*#\s*pragma\s+once\b.*$/gm, "");
+      return `// --- Начало ${incName} ---\n` + resolveIncludes(cleaned, depth + 1) + `\n// --- Конец ${incName} ---`;
+    });
+  }
+  let bundled = resolveIncludes(entryCode, 0);
+
+  // Автоматическая линковка вспомогательных .cpp/.cc/.cxx вкладок (без int main)
+  for (const t of tabs) {
+    const key = t.name.trim().toLowerCase();
+    if (key === activeKey || includedFiles.has(key)) continue;
+    if (!/\.(?:cpp|cc|cxx|c)$/i.test(key)) continue;
+    const src = t.code || "";
+    if (/\bmain\s*\(/.test(src)) continue;
+    if (!src.trim()) continue;
+    bundled += `\n// --- Линковка ${t.name} ---\n` + resolveIncludes(src, 0);
+  }
+  return bundled;
+}
+
 async function runCode() {
   switchOutputTab("console");
-  const code = expandFoldedBlocks(codeInput.value);
+  ensureUnfoldedForLineMapping();
+  const code = bundleProjectTabs(codeInput.value);
   const stdin = stdinInput.value;
   const mode = engineSelect.value;
 
@@ -4688,34 +5809,7 @@ async function runCode() {
       setMemoryUsage(resLocal.memoryBytes);
       setProgramOutput(resLocal.output || "(Программа завершилась без вывода)", false);
       persistTabs();
-      broadcastSync("output", { output: consoleOutput.textContent, status: statusBadge.textContent, mem: memoryBadge.textContent });
       return;
-    }
-
-    if (mode === "lan_gpp") {
-      const resLan = await runViaLanGpp(code, stdin);
-      const ms = Math.round(performance.now() - t0);
-      statusBadge.className = "status-pill " + (resLan.ok ? "status-ok" : "status-err");
-      statusBadge.textContent = `${resLan.ok ? "Успешно" : "Ошибка"} (${ms} мс • ${resLan.engine})`;
-      setMemoryUsage(resLan.memoryBytes);
-      setProgramOutput(resLan.output, !resLan.ok);
-      persistTabs();
-      broadcastSync("output", { output: consoleOutput.textContent, status: statusBadge.textContent, mem: memoryBadge.textContent });
-      return;
-    }
-
-    if (connectedBaseUrl) {
-      try {
-        const resLanAuto = await runViaLanGpp(code, stdin);
-        const ms = Math.round(performance.now() - t0);
-        statusBadge.className = "status-pill " + (resLanAuto.ok ? "status-ok" : "status-err");
-        statusBadge.textContent = `${resLanAuto.ok ? "Успешно" : "Ошибка"} (${ms} мс • ${resLanAuto.engine})`;
-        setMemoryUsage(resLanAuto.memoryBytes);
-        setProgramOutput(resLanAuto.output, !resLanAuto.ok);
-        persistTabs();
-        broadcastSync("output", { output: consoleOutput.textContent, status: statusBadge.textContent, mem: memoryBadge.textContent });
-        return;
-      } catch (_) {}
     }
 
     try {
@@ -4726,7 +5820,6 @@ async function runCode() {
       setMemoryUsage(res1.memoryBytes || null, res1.ok ? "(оценка)" : "");
       setProgramOutput(res1.output, !res1.ok);
       persistTabs();
-      broadcastSync("output", { output: consoleOutput.textContent, status: statusBadge.textContent, mem: memoryBadge.textContent });
       return;
     } catch (_) {
       try {
@@ -4737,7 +5830,6 @@ async function runCode() {
         setMemoryUsage(res2.memoryBytes || null, res2.ok ? "(оценка)" : "");
         setProgramOutput(res2.output, !res2.ok);
         persistTabs();
-        broadcastSync("output", { output: consoleOutput.textContent, status: statusBadge.textContent, mem: memoryBadge.textContent });
         return;
       } catch (_) {
         if (mode === "cloud") throw new Error("Облачные серверы недоступны. Выберите режим «Авто» или «Локальный».");
@@ -4751,7 +5843,6 @@ async function runCode() {
     setMemoryUsage(resFallback.memoryBytes);
     setProgramOutput(resFallback.output || "(Программа завершилась без вывода)", false);
     persistTabs();
-    broadcastSync("output", { output: consoleOutput.textContent, status: statusBadge.textContent, mem: memoryBadge.textContent });
   } catch (err) {
     if (err && err.aborted) return;
     if (err && err.lineNum) { errorLineNum = err.lineNum; updateEditorUI(); }
@@ -4770,6 +5861,19 @@ async function runCode() {
 runBtn.addEventListener("click", runCode);
 
 templateSelect.addEventListener("change", () => {
+  const mf = MULTIFILE_PROJECTS[templateSelect.value];
+  if (mf) {
+    tabs = mf.files.map(f => createTabObject(f.name, f.code, mf.stdin || ""));
+    activeTabId = tabs[0].id;
+    loadTabToUI(tabs[0]);
+    renderFileTabs();
+    statusBadge.className = "status-pill status-ok";
+    statusBadge.textContent = "Многофайловый проект загружен";
+    setMemoryUsage(null);
+    setProgramOutput("Открыты вкладки main.cpp, stats.h и stats.cpp. Нажмите «Запустить (Ctrl+Enter)» для сборки и выполнения.", false);
+    persistTabs();
+    return;
+  }
   const tpl = TEMPLATES[templateSelect.value];
   if (tpl) {
     foldedBlocks.clear();
@@ -4784,8 +5888,6 @@ templateSelect.addEventListener("change", () => {
     saveHistoryState(true);
     runLiveLintNow();
     updateEditorUI();
-    broadcastSync("code");
-    broadcastSync("stdin");
     statusBadge.className = "status-pill status-ok";
     statusBadge.textContent = "Готов (шаблон загружен)";
     setMemoryUsage(null);
@@ -4796,16 +5898,16 @@ templateSelect.addEventListener("change", () => {
 
 document.getElementById("test1Btn").addEventListener("click", () => {
   const tpl = TEMPLATES[templateSelect.value];
-  if (tpl) { stdinInput.value = tpl.stdin; updateStdinBadge(); persistTabs(); broadcastSync("stdin"); }
+  if (tpl) { stdinInput.value = tpl.stdin; updateStdinBadge(); persistTabs(); }
 });
 
 document.getElementById("test2Btn").addEventListener("click", () => {
   const tpl = TEMPLATES[templateSelect.value];
-  if (tpl) { stdinInput.value = tpl.test2; updateStdinBadge(); persistTabs(); broadcastSync("stdin"); }
+  if (tpl) { stdinInput.value = tpl.test2; updateStdinBadge(); persistTabs(); }
 });
 
 document.getElementById("clearStdinBtn").addEventListener("click", () => {
-  stdinInput.value = ""; updateStdinBadge(); persistTabs(); broadcastSync("stdin");
+  stdinInput.value = ""; updateStdinBadge(); persistTabs();
 });
 
 document.getElementById("downloadBtn").addEventListener("click", () => {
@@ -4826,15 +5928,18 @@ function switchOutputTab(tab) {
   outTabConsoleBtn.classList.toggle("active", tab === "console");
   outTabReplBtn.classList.toggle("active", tab === "repl");
   outTabDebugBtn.classList.toggle("active", tab === "debug");
+  outTabProblemsBtn.classList.toggle("active", tab === "problems");
   outPaneConsole.classList.toggle("active", tab === "console");
   outPaneRepl.classList.toggle("active", tab === "repl");
   outPaneDebug.classList.toggle("active", tab === "debug");
+  outPaneProblems.classList.toggle("active", tab === "problems");
   if (tab === "repl") replInput.focus();
 }
 
 outTabConsoleBtn.addEventListener("click", () => switchOutputTab("console"));
 outTabReplBtn.addEventListener("click", () => switchOutputTab("repl"));
 outTabDebugBtn.addEventListener("click", () => switchOutputTab("debug"));
+outTabProblemsBtn.addEventListener("click", () => switchOutputTab("problems"));
 
 // =========================================================================
 // ИНТЕРАКТИВНЫЙ C++ REPL
@@ -4855,15 +5960,18 @@ async function executeCppReplCommand() {
   replInput.value = "";
   appendReplLine("c++> " + cmd, "repl-entry-cmd");
 
-  const isDeclOrStmt = /^(?:(?:const\s+)?(?:int|double|float|bool|char|string|auto|size_t|long|vector|map|set|pair)\b|for\s*\(|while\s*\(|if\s*\(|cout\s*<<|printf\s*\(|sort\s*\(|reverse\s*\()/.test(cmd) || cmd.endsWith(";");
+  const isAssignOrMutate = /^[A-Za-z_]\w*(?:\s*\[[^\]]+\]|\.[A-Za-z_]\w*)*\s*(?:[+\-*/%]?=(?!=)|\+\+|--|\.(?:push_back|emplace_back|pop_back|insert|clear)\s*\()/.test(cmd);
+  const isDeclOrStmt = isAssignOrMutate
+    || /^(?:(?:const\s+)?(?:int|double|float|bool|char|string|auto|size_t|long|vector|map|unordered_map|set|unordered_set|pair)\b|for\s*\(|while\s*\(|if\s*\(|cout\s*<<|printf\s*\(|sort\s*\(|reverse\s*\()/.test(cmd)
+    || cmd.endsWith(";");
   const stmt = isDeclOrStmt
     ? (cmd.endsWith(";") || cmd.endsWith("}") ? cmd : cmd + ";")
     : `cout << (${cmd}) << endl;`;
 
-  const program = `using namespace std;\nint main() {\n${replDecls.join("\n")}\n${stmt}\nreturn 0;\n}`;
+  const program = `using namespace std;\nint main() {\n${replDecls.join("\n")}\n__out = "";\n${stmt}\nreturn 0;\n}`;
   replRunBtn.disabled = true;
   try {
-    const runtime = buildTranspiledJs(program, { interactiveInput: false, debugMode: false });
+    const runtime = buildTranspiledJs(program, { interactiveInput: false, debugMode: false, skipSemanticCheck: true });
     const res = await runTranspiledInWorker(runtime, "", 3000);
     if (isDeclOrStmt && !/^(?:cout\s*<<|printf\s*\()/.test(cmd)) {
       replDecls.push(stmt);
@@ -4952,7 +6060,8 @@ function stopDebugSession(label = "Отладка остановлена") {
 
 async function startDebugSession() {
   switchOutputTab("debug");
-  const code = expandFoldedBlocks(codeInput.value);
+  ensureUnfoldedForLineMapping();
+  const code = bundleProjectTabs(codeInput.value);
   if (!code.trim()) return;
   dbgStartBtn.disabled = true;
   dbgStateBadge.className = "status-pill status-warn";
@@ -5004,476 +6113,7 @@ dbgClearBpBtn.addEventListener("click", () => {
   breakpoints.clear();
   lastGutterSig = "";
   updateEditorUI();
-});
-
-// =========================================================================
-// ЛОКАЛЬНАЯ СЕТЬ: СЕРВЕР (cpp_studio_server.py) И ПОДКЛЮЧЕНИЕ КЛИЕНТА
-// =========================================================================
-const lanBtn = document.getElementById("lanBtn");
-const lanModal = document.getElementById("lanModal");
-const closeLanModalBtn = document.getElementById("closeLanModalBtn");
-const tabServerBtn = document.getElementById("tabServerBtn");
-const tabClientBtn = document.getElementById("tabClientBtn");
-const paneServer = document.getElementById("paneServer");
-const paneClient = document.getElementById("paneClient");
-const serverPortInput = document.getElementById("serverPortInput");
-const serverRoomInput = document.getElementById("serverRoomInput");
-const serverTokenInput = document.getElementById("serverTokenInput");
-const downloadServerBtn = document.getElementById("downloadServerBtn");
-const toggleHostBroadcastBtn = document.getElementById("toggleHostBroadcastBtn");
-const serverCmdHint = document.getElementById("serverCmdHint");
-const clientHostInput = document.getElementById("clientHostInput");
-const clientRoomInput = document.getElementById("clientRoomInput");
-const clientTokenInput = document.getElementById("clientTokenInput");
-const clientSyncRunCheck = document.getElementById("clientSyncRunCheck");
-const connectClientBtn = document.getElementById("connectClientBtn");
-const disconnectClientBtn = document.getElementById("disconnectClientBtn");
-const clientNetStatus = document.getElementById("clientNetStatus");
-const netLog = document.getElementById("netLog");
-
-const CLIENT_ID = "cli_" + Math.random().toString(36).slice(2, 10);
-let netRole = "none";
-let broadcastChan = null;
-let lanPollTimer = null;
-let connectedBaseUrl = "";
-let suppressOutgoingSync = false;
-
-function getActiveLanToken() {
-  return (netRole === "host" ? serverTokenInput.value : clientTokenInput.value).trim();
-}
-
-function appendNetLog(msg) {
-  const time = new Date().toLocaleTimeString();
-  netLog.textContent += `\n[${time}] ${msg}`;
-  netLog.scrollTop = netLog.scrollHeight;
-}
-
-lanBtn.addEventListener("click", () => lanModal.classList.add("open"));
-closeLanModalBtn.addEventListener("click", () => lanModal.classList.remove("open"));
-lanModal.addEventListener("click", (e) => { if (e.target === lanModal) lanModal.classList.remove("open"); });
-
-function switchLanTab(tab) {
-  const isSrv = tab === "server";
-  tabServerBtn.classList.toggle("active", isSrv);
-  tabClientBtn.classList.toggle("active", !isSrv);
-  paneServer.classList.toggle("active", isSrv);
-  paneClient.classList.toggle("active", !isSrv);
-}
-tabServerBtn.addEventListener("click", () => switchLanTab("server"));
-tabClientBtn.addEventListener("click", () => switchLanTab("client"));
-
-function updateServerCmdHint() {
-  const p = serverPortInput.value || "8080";
-  const tok = serverTokenInput.value.trim();
-  const tokArg = tok ? ` --token "${tok.replace(/"/g, '\\"')}"` : "";
-  serverCmdHint.textContent =
-`1. Положите HTML-файл IDE и cpp_studio_server.py в одну папку.
-2. Локальный запуск: python3 cpp_studio_server.py --port ${p}${tokArg} (для доступа по LAN добавьте --lan)
-3. Токен защиты X-IDE-Token генерируется автоматически при запуске (если не указан --token).`;
-}
-serverPortInput.addEventListener("input", updateServerCmdHint);
-serverTokenInput.addEventListener("input", updateServerCmdHint);
-
-downloadServerBtn.addEventListener("click", () => {
-  const port = Number(serverPortInput.value) || 8080;
-  const defToken = serverTokenInput.value.trim().replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-  const pyServerCode = `#!/usr/bin/env python3
-"""
-C++ Studio IDE v1.6 — Локальный LAN-сервер совместной работы и компиляции g++/clang++
-Запуск локально: python3 cpp_studio_server.py --port ${port}${defToken ? ` --token "${defToken}"` : ""}
-Запуск в LAN:    python3 cpp_studio_server.py --port ${port} --lan${defToken ? ` --token "${defToken}"` : ""}
-Опции безопасности: --token <SECRET>, --no-auth, --allow-origin <ORIGIN>, --no-exec
-"""
-import argparse, hmac, json, os, secrets, shutil, socket, subprocess, tempfile
-from collections import OrderedDict
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
-
-ROOMS = OrderedDict()
-MAX_ROOMS = 50
-ALLOWED_STDS = {"c++11", "c++14", "c++17", "c++20", "c++23", "gnu++17", "gnu++20"}
-SERVER_TOKEN = ""
-ALLOW_ORIGIN = ""
-ALLOW_EXEC = True
-SERVER_PORT = ${port}
-IDE_HTML_PATH = None
-
-def get_lan_ip():
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    try:
-        s.connect(("8.8.8.8", 80))
-        return s.getsockname()[0]
-    except Exception:
-        return "127.0.0.1"
-    finally:
-        s.close()
-
-def find_ide_html():
-    candidates = [f for f in sorted(os.listdir("."), reverse=True) if f.lower().endswith(".html")]
-    for fname in candidates:
-        low = fname.lower()
-        if "cpp_ide" in low or "cpp_studio" in low or "c_studio" in low:
-            return fname
-    return candidates[0] if candidates else None
-
-def sanitize_room(raw_room):
-    room = str(raw_room or "cpp-room-1").strip()[:64]
-    return room or "cpp-room-1"
-
-def get_or_create_room(room):
-    if room in ROOMS:
-        ROOMS.move_to_end(room)
-        return ROOMS[room]
-    if len(ROOMS) >= MAX_ROOMS:
-        ROOMS.popitem(last=False)
-    ROOMS[room] = {"version": 0, "sender": "", "code": "", "stdin": "", "output": ""}
-    return ROOMS[room]
-
-class IdeLanHandler(BaseHTTPRequestHandler):
-    def _send_cors_headers(self):
-        origin = self.headers.get("Origin", "")
-        if ALLOW_ORIGIN:
-            self.send_header("Access-Control-Allow-Origin", ALLOW_ORIGIN)
-            self.send_header("Vary", "Origin")
-        elif origin in (f"http://127.0.0.1:{SERVER_PORT}", f"http://localhost:{SERVER_PORT}"):
-            self.send_header("Access-Control-Allow-Origin", origin)
-            self.send_header("Vary", "Origin")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-IDE-Token")
-
-    def _send_json(self, status, obj):
-        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self._send_cors_headers()
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def _check_auth(self):
-        if not SERVER_TOKEN:
-            return True
-        provided = self.headers.get("X-IDE-Token", "")
-        if hmac.compare_digest(provided, SERVER_TOKEN):
-            return True
-        self._send_json(401, {"ok": False, "error": "Unauthorized: неверный или отсутствует X-IDE-Token"})
-        return False
-
-    def do_OPTIONS(self):
-        self.send_response(204)
-        self._send_cors_headers()
-        self.end_headers()
-
-    def do_GET(self):
-        parsed = urlparse(self.path)
-        if parsed.path == "/api/state":
-            if not self._check_auth():
-                return
-            qs = parse_qs(parsed.query)
-            room = sanitize_room((qs.get("room") or ["cpp-room-1"])[0])
-            state = ROOMS.get(room, {"version": 0, "sender": "", "code": "", "stdin": "", "output": ""})
-            self._send_json(200, state)
-            return
-
-        if IDE_HTML_PATH and parsed.path in ("/", "/" + IDE_HTML_PATH) and os.path.isfile(IDE_HTML_PATH):
-            with open(IDE_HTML_PATH, "rb") as f:
-                body = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
-
-        self.send_response(404)
-        self.end_headers()
-
-    def do_POST(self):
-        parsed = urlparse(self.path)
-        if parsed.path == "/api/compile":
-            if not self._check_auth():
-                return
-            if not ALLOW_EXEC:
-                self._send_json(403, {"ok": False, "error": "Компиляция отключена флагом --no-exec"})
-                return
-            length = min(int(self.headers.get("Content-Length", "0")), 1_048_576)
-            try:
-                data = json.loads(self.rfile.read(length).decode("utf-8"))
-            except Exception:
-                self._send_json(400, {"ok": False, "error": "Некорректный JSON"})
-                return
-            code = str(data.get("code", ""))
-            stdin_data = str(data.get("stdin", ""))
-            std_flag = str(data.get("std", "c++20"))
-            if std_flag not in ALLOWED_STDS:
-                std_flag = "c++20"
-            gpp_bin = shutil.which("g++") or shutil.which("clang++")
-            if not gpp_bin:
-                self._send_json(200, {"ok": False, "gppAvailable": False, "error": "Системный компилятор g++ или clang++ не установлен в PATH."})
-                return
-            with tempfile.TemporaryDirectory() as tmpdir:
-                src_path = os.path.join(tmpdir, "main.cpp")
-                exe_name = "prog.exe" if os.name == "nt" else "prog"
-                exe_path = os.path.join(tmpdir, exe_name)
-                with open(src_path, "w", encoding="utf-8") as f:
-                    f.write(code)
-                comp = subprocess.run(
-                    [gpp_bin, f"-std={std_flag}", "-O2", "-Wall", src_path, "-o", exe_path],
-                    capture_output=True, text=True, timeout=10, cwd=tmpdir
-                )
-                if comp.returncode != 0:
-                    resp = {
-                        "ok": False,
-                        "gppAvailable": True,
-                        "compiler": f"Системный {os.path.basename(gpp_bin)} ({std_flag})",
-                        "stderr": comp.stderr.replace(src_path, "main.cpp")
-                    }
-                else:
-                    try:
-                        run_p = subprocess.run(
-                            [exe_path],
-                            input=stdin_data,
-                            capture_output=True,
-                            text=True,
-                            timeout=5,
-                            cwd=tmpdir
-                        )
-                        bin_size = os.path.getsize(exe_path) if os.path.exists(exe_path) else 0
-                        resp = {
-                            "ok": run_p.returncode == 0,
-                            "gppAvailable": True,
-                            "compiler": f"Системный {os.path.basename(gpp_bin)} ({std_flag})",
-                            "stdout": run_p.stdout,
-                            "stderr": run_p.stderr,
-                            "exitCode": run_p.returncode,
-                            "memoryBytes": bin_size + len(run_p.stdout.encode("utf-8"))
-                        }
-                    except subprocess.TimeoutExpired:
-                        resp = {
-                            "ok": False,
-                            "gppAvailable": True,
-                            "compiler": f"Системный {os.path.basename(gpp_bin)}",
-                            "stderr": "Превышен лимит времени выполнения (5 сек)."
-                        }
-            self._send_json(200, resp)
-            return
-
-        if parsed.path == "/api/update":
-            if not self._check_auth():
-                return
-            length = min(int(self.headers.get("Content-Length", "0")), 1_048_576)
-            try:
-                data = json.loads(self.rfile.read(length).decode("utf-8"))
-            except Exception:
-                self._send_json(400, {"ok": False, "error": "Некорректный JSON"})
-                return
-            room = sanitize_room(data.get("room", "cpp-room-1"))
-            cur = get_or_create_room(room)
-            cur["sender"] = str(data.get("sender", ""))[:64]
-            for k in ("code", "stdin", "output"):
-                if k in data and data[k] is not None:
-                    cur[k] = str(data[k])
-            cur["version"] += 1
-            self._send_json(200, {"ok": True, "version": cur["version"]})
-            return
-
-        self.send_response(404)
-        self.end_headers()
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=${port})
-    parser.add_argument("--host", type=str, default="127.0.0.1", help="Интерфейс прослушивания (по умолчанию 127.0.0.1)")
-    parser.add_argument("--lan", action="store_true", help="Слушать на 0.0.0.0 (доступ из локальной сети)")
-    parser.add_argument("--token", type=str, default="${defToken}", help="Секретный токен для заголовка X-IDE-Token")
-    parser.add_argument("--no-auth", action="store_true", help="Отключить проверку токена (не рекомендуется в LAN)")
-    parser.add_argument("--allow-origin", type=str, default="", help="Разрешённый Origin для CORS")
-    parser.add_argument("--no-exec", action="store_true", help="Отключить удалённую компиляцию /api/compile")
-    args = parser.parse_args()
-    SERVER_PORT = args.port
-    ALLOW_ORIGIN = args.allow_origin
-    ALLOW_EXEC = not args.no_exec
-    IDE_HTML_PATH = find_ide_html()
-    bind_host = "0.0.0.0" if args.lan else args.host
-    if args.no_auth:
-        SERVER_TOKEN = ""
-    else:
-        SERVER_TOKEN = args.token or secrets.token_urlsafe(16)
-    ip = get_lan_ip()
-    print("C++ Studio IDE v1.6 Server запущен:")
-    print(f"  Файл IDE:         {IDE_HTML_PATH or '(не найден в папке)'}")
-    print(f"  Локально:         http://127.0.0.1:{args.port}")
-    if bind_host == "0.0.0.0":
-        print(f"  В локальной сети: http://{ip}:{args.port}")
-    if SERVER_TOKEN:
-        print(f"  Токен доступа:    {SERVER_TOKEN}  (укажите в поле «Токен доступа»)")
-    else:
-        print("  ВНИМАНИЕ:         авторизация отключена (--no-auth)")
-    if not ALLOW_EXEC:
-        print("  Режим /api/compile: отключён (--no-exec)")
-    ThreadingHTTPServer((bind_host, args.port), IdeLanHandler).serve_forever()
-`;
-  const blob = new Blob([pyServerCode], { type: "text/x-python;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "cpp_studio_server.py";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  appendNetLog(`Скачан сервер cpp_studio_server.py (порт ${port}).`);
-});
-
-function broadcastSync(kind, extra = null) {
-  if (suppressOutgoingSync || netRole === "none") return;
-  const room = netRole === "host" ? (serverRoomInput.value.trim() || "cpp-room-1") : (clientRoomInput.value.trim() || "cpp-room-1");
-  const payload = { room, sender: CLIENT_ID, kind, code: expandFoldedBlocks(codeInput.value), stdin: stdinInput.value, extra, ts: Date.now() };
-
-  if (broadcastChan) { try { broadcastChan.postMessage(payload); } catch (_) {} }
-  if (connectedBaseUrl) {
-    try {
-      const headers = { "Content-Type": "application/json" };
-      const tok = getActiveLanToken();
-      if (tok) headers["X-IDE-Token"] = tok;
-      fetch(`${connectedBaseUrl}/api/update`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          room,
-          sender: CLIENT_ID,
-          code: kind === "code" ? payload.code : undefined,
-          stdin: kind === "stdin" ? payload.stdin : undefined,
-          output: kind === "output" && extra ? extra.output : undefined
-        })
-      }).catch(() => {});
-    } catch (_) {}
-  }
-}
-
-function applyIncomingSync(data) {
-  if (!data || data.sender === CLIENT_ID) return;
-  suppressOutgoingSync = true;
-  try {
-    if (typeof data.code === "string" && data.code !== codeInput.value) {
-      codeInput.value = data.code;
-      lastHighlightSig = null;
-      updateEditorUI();
-    }
-    if (typeof data.stdin === "string" && data.stdin !== stdinInput.value) {
-      stdinInput.value = data.stdin;
-      updateStdinBadge();
-    }
-    if (data.kind === "output" && data.extra && clientSyncRunCheck.checked) {
-      setProgramOutput(data.extra.output, false);
-      if (data.extra.status) statusBadge.textContent = data.extra.status;
-      if (data.extra.mem) memoryBadge.textContent = data.extra.mem;
-    } else if (typeof data.output === "string" && data.output && clientSyncRunCheck.checked) {
-      setProgramOutput(data.output, false);
-    }
-    persistTabs();
-  } finally {
-    suppressOutgoingSync = false;
-  }
-}
-
-function openBroadcastChannel(room) {
-  if (broadcastChan) { try { broadcastChan.close(); } catch (_) {} }
-  if (typeof BroadcastChannel === "undefined") return;
-  broadcastChan = new BroadcastChannel(`cpp_studio_lan_${room}`);
-  broadcastChan.onmessage = (ev) => {
-    const msg = ev.data;
-    if (!msg || msg.room !== room) return;
-    if (msg.kind === "hello" && netRole === "host") {
-      appendNetLog(`Подключился клиент в комнату "${room}". Отправка состояния...`);
-      broadcastSync("code");
-      broadcastSync("stdin");
-      return;
-    }
-    applyIncomingSync(msg);
-  };
-}
-
-toggleHostBroadcastBtn.addEventListener("click", () => {
-  if (netRole === "host") {
-    netRole = "none";
-    if (broadcastChan) { broadcastChan.close(); broadcastChan = null; }
-    toggleHostBroadcastBtn.textContent = "📡 Запустить локальную сессию (Хост)";
-    lanBtn.classList.remove("btn-lan-active");
-    lanBtn.textContent = "🌐 Сеть";
-    appendNetLog("Локальная хост-сессия остановлена.");
-    return;
-  }
-  const room = serverRoomInput.value.trim() || "cpp-room-1";
-  netRole = "host";
-  openBroadcastChannel(room);
-  toggleHostBroadcastBtn.textContent = "⏹ Остановить хост-сессию";
-  lanBtn.classList.add("btn-lan-active");
-  lanBtn.textContent = `🌐 Хост: ${room}`;
-  appendNetLog(`Хост-сессия "${room}" запущена.`);
-});
-
-function disconnectClient() {
-  if (lanPollTimer) { clearInterval(lanPollTimer); lanPollTimer = null; }
-  if (broadcastChan) { broadcastChan.close(); broadcastChan = null; }
-  connectedBaseUrl = "";
-  netRole = "none";
-  connectClientBtn.disabled = false;
-  disconnectClientBtn.disabled = true;
-  clientNetStatus.className = "status-pill status-idle";
-  clientNetStatus.textContent = "Отключён";
-  lanBtn.classList.remove("btn-lan-active");
-  lanBtn.textContent = "🌐 Сеть";
-  appendNetLog("Клиент отключён от сервера.");
-}
-
-disconnectClientBtn.addEventListener("click", disconnectClient);
-
-connectClientBtn.addEventListener("click", async () => {
-  const hostAddr = clientHostInput.value.trim();
-  const room = clientRoomInput.value.trim() || "cpp-room-1";
-
-  disconnectClient();
-  netRole = "client";
-  openBroadcastChannel(room);
-  if (broadcastChan) broadcastChan.postMessage({ room, kind: "hello" });
-
-  if (hostAddr) {
-    const normalized = /^https?:\/\//i.test(hostAddr) ? hostAddr.replace(/\/+$/, "") : `http://${hostAddr.replace(/\/+$/, "")}`;
-    connectedBaseUrl = normalized;
-    let lastVer = -1;
-    try {
-      const tok = getActiveLanToken();
-      const hdrs = tok ? { "X-IDE-Token": tok } : {};
-      const resp = await fetch(`${connectedBaseUrl}/api/state?room=${encodeURIComponent(room)}`, { headers: hdrs });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const st = await resp.json();
-      lastVer = st.version || 0;
-      if (lastVer > 0) applyIncomingSync(st);
-      appendNetLog(`Подключено к LAN-серверу ${connectedBaseUrl} (комната: ${room}).`);
-      lanPollTimer = setInterval(async () => {
-        try {
-          const r = await fetch(`${connectedBaseUrl}/api/state?room=${encodeURIComponent(room)}`, { headers: hdrs });
-          if (!r.ok) return;
-          const next = await r.json();
-          if (typeof next.version === "number" && next.version > lastVer) {
-            lastVer = next.version;
-            applyIncomingSync(next);
-          }
-        } catch (_) {}
-      }, 900);
-    } catch (err) {
-      connectedBaseUrl = "";
-      appendNetLog(`Не удалось подключиться к ${normalized} (${err.message}). Активна синхронизация вкладок.`);
-    }
-  } else {
-    appendNetLog(`Подключено к локальной хост-сессии "${room}" (внутри браузера).`);
-  }
-
-  connectClientBtn.disabled = true;
-  disconnectClientBtn.disabled = false;
-  clientNetStatus.className = "status-pill status-ok";
-  clientNetStatus.textContent = connectedBaseUrl ? "Подключён (LAN)" : "Подключён (Вкладки)";
-  lanBtn.classList.add("btn-lan-active");
-  lanBtn.textContent = `🌐 Клиент: ${room}`;
+  persistTabs();
 });
 
 // --- Инициализация при запуске ---
@@ -5483,6 +6123,10 @@ applyFontSize(saved && saved.fontSize ? saved.fontSize : 14, false);
 applyWordWrap(Boolean(saved && saved.wordWrap), false);
 applyIndentSize(saved && saved.indentSize ? saved.indentSize : 4, false);
 applySavedLayout(saved);
+
+if (saved && ["auto", "cloud", "local"].includes(saved.engine)) {
+  engineSelect.value = saved.engine;
+}
 
 if (saved && saved.stdinCollapsed) {
   stdinPanel.classList.add("collapsed");
@@ -5507,10 +6151,6 @@ breakpoints = new Set(Array.isArray(initTab.breakpoints) ? initTab.breakpoints :
 codeInput.value = initTab.code;
 stdinInput.value = typeof initTab.stdin === "string" ? initTab.stdin : "";
 updateStdinBadge();
-
-if (typeof window !== "undefined" && window.location && /^https?:$/i.test(window.location.protocol)) {
-  clientHostInput.value = window.location.host;
-}
 
 renderFileTabs();
 rememberCursorPosition();
